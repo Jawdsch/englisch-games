@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Games · 2nd class</title>
+<style>
+  :root{
+    --green:#2e8b57; --green-dark:#1f6b42; --green-light:#e8f5ec;
+    --ink:#1d2b24; --muted:#5b6b62; --card:#ffffff; --bg:#f4faf6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--green);color:#fff;padding:28px 20px 24px;text-align:center}
+  header h1{margin:0;font-size:2.1rem;letter-spacing:.5px}
+  header p{margin:6px 0 0;font-size:1.05rem;opacity:.9}
+  main{max-width:1000px;margin:0 auto;padding:20px 16px 40px}
+  h2{font-size:1.15rem;color:var(--green-dark);margin:26px 4px 12px;display:flex;align-items:center;gap:10px}
+  h2::after{content:"";flex:1;height:2px;background:#cfe6d7;border-radius:2px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+  a.card{display:flex;align-items:center;gap:14px;background:var(--card);border:2px solid #d6eadd;border-radius:16px;
+         padding:16px;text-decoration:none;color:inherit;min-height:86px;transition:transform .12s,border-color .12s,box-shadow .12s}
+  a.card:hover,a.card:focus{transform:translateY(-2px);border-color:var(--green);box-shadow:0 6px 16px rgba(46,139,87,.15);outline:none}
+  a.card:active{transform:scale(.98)}
+  .icon{font-size:2.1rem;line-height:1;flex:none;width:52px;height:52px;display:grid;place-items:center;background:var(--green-light);border-radius:14px}
+  .name{font-weight:700;font-size:1.08rem}
+  .topic{font-size:.9rem;color:var(--muted);margin-top:3px}
+  .teacher a.card{border-style:dashed}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>English Games</h1>
+  <p>Choose a game and have fun!</p>
+</header>
+<main>
+  <h2>Games</h2>
+  <div class="grid">
+    <a class="card" href="Lost_in_the_Fog/"><span class="icon">🌫️</span><span><div class="name">Lost in the Fog</div><div class="topic">Help! · Reading</div></span></a>
+    <a class="card" href="Verb_Meteors/"><span class="icon">☄️</span><span><div class="name">Verb Meteors</div><div class="topic">Irregular verbs</div></span></a>
+    <a class="card" href="Missing_Trophy/"><span class="icon">🕵️</span><span><div class="name">Detective Cases</div><div class="topic">Past simple · questions</div></span></a>
+    <a class="card" href="Which_Way/"><span class="icon">🧭</span><span><div class="name">Which Way?</div><div class="topic">Asking the way</div></span></a>
+    <a class="card" href="Weather_Presenter/"><span class="icon">🌦️</span><span><div class="name">Weather Presenter</div><div class="topic">Weather · will-future</div></span></a>
+    <a class="card" href="Whos_the_Animal/"><span class="icon">🦁</span><span><div class="name">Who’s the Animal?</div><div class="topic">Animals</div></span></a>
+    <a class="card" href="Family_Tree/"><span class="icon">🌳</span><span><div class="name">Family Tree Puzzle</div><div class="topic">Family</div></span></a>
+    <a class="card" href="Furnish_the_Room/"><span class="icon">🛋️</span><span><div class="name">Furnish the Room</div><div class="topic">Homes · prepositions</div></span></a>
+    <a class="card" href="Shop_Assistant/"><span class="icon">🛒</span><span><div class="name">Shop Assistant</div><div class="topic">In a shop</div></span></a>
+    <a class="card" href="Word_Train/"><span class="icon">🚂</span><span><div class="name">Word Train</div><div class="topic">Grammar</div></span></a>
+  </div>
+
+  <h2>Class games</h2>
+  <div class="grid">
+    <a class="card" href="Quiz_Show/"><span class="icon">🏆</span><span><div class="name">Quiz Show</div><div class="topic">Teams · revision</div></span></a>
+    <a class="card" href="Hot_Seat/"><span class="icon">🔥</span><span><div class="name">Hot Seat</div><div class="topic">Speaking</div></span></a>
+  </div>
+
+  <h2>Für die Lehrkraft</h2>
+  <div class="grid teacher">
+    <a class="card" href="Schnitzeljagd_Baukasten/"><span class="icon">🗺️</span><span><div class="name">Schnitzeljagd-Baukasten</div><div class="topic">Schnitzeljagd bauen</div></span></a>
+  </div>
+</main>
+<footer>MS Lauriacum Enns · English</footer>
+</body>
+</html>
