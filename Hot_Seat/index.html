@@ -1,0 +1,153 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Hot Seat</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Lexend:wght@400;600;800&display=swap">
+<style>
+/* Layout für den Beamer: Kopfleiste, großes Wortfeld mit Uhr, Knöpfe für Lehrkraft, Teamleiste unten; Einstellungen/Regeln als Ebenen */
+:root{
+  --bg:#2b1446; --bg2:#4a1f6e; --hot:#ff5a3c; --gold:#ffcc4d; --cream:#fff6e8; --muted:#c9b3e6; --ok:#47d18c; --line:rgba(255,246,232,.2);
+  --display:'Bowlby One',Impact,'Arial Black',sans-serif; --body:'Lexend',system-ui,-apple-system,'Segoe UI',sans-serif; color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--cream);font-family:var(--body)}
+.wrap{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;background:radial-gradient(90% 70% at 50% 10%,var(--bg2),var(--bg) 70%);
+  padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,4vw,46px);margin:0;color:var(--hot);letter-spacing:.02em}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:700 16px var(--body);padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:rgba(255,246,232,.07);color:var(--cream);cursor:pointer}
+.btn:hover,.btn:focus-visible{border-color:var(--gold);outline:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.big{font-size:clamp(18px,2.4vw,26px);padding:14px 26px;border-radius:16px}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#06301a}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#2b0e05}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#3a2700}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;min-height:340px}
+.who{font-weight:800;font-size:clamp(18px,2.4vw,28px);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.word{font-family:var(--display);font-weight:400;font-size:clamp(46px,9vw,120px);line-height:1.05;color:var(--gold);text-wrap:balance;max-width:16ch}
+.de{font-size:clamp(16px,2vw,22px);color:var(--muted)}
+.timer{font-family:var(--display);font-size:clamp(40px,6vw,76px);font-variant-numeric:tabular-nums;color:var(--cream)}
+.timer.low{color:var(--hot)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.got{font-size:16px;color:var(--muted);max-width:60ch;line-height:1.6}
+.got b{color:var(--ok)} .got s{color:var(--hot)}
+#teams{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.team{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:14px;background:rgba(0,0,0,.25);border-bottom:5px solid var(--c);font-weight:800}
+.team.now{outline:3px solid var(--gold)}
+.team .pts{font-family:var(--display);font-size:30px;min-width:48px;text-align:right}
+.layer{position:fixed;inset:0;z-index:20;background:rgba(20,8,34,.85);display:grid;place-items:start center;padding:24px 16px;overflow:auto}
+.panel{width:min(820px,100%);box-sizing:border-box;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.panel h2{margin:0;font-family:var(--display);font-weight:400;font-size:30px;color:var(--gold)}
+.panel ol{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:8px;font-size:clamp(16px,1.8vw,21px);line-height:1.45}
+.label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.deck{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.2);cursor:pointer}
+.deck input{width:20px;height:20px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{font:600 15px var(--body);padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--cream);cursor:pointer}
+.opt[aria-pressed="true"]{background:var(--gold);color:#3a2700;border-color:var(--gold)}
+input[type=text],textarea{font:15px var(--body);padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--cream)}
+textarea{min-height:90px;width:100%;box-sizing:border-box}
+.teamrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.msg{color:var(--gold);min-height:1.2em}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Hot Seat</h1>
+    <div class="tools"><button class="btn" id="setupBtn">Settings</button><button class="btn" id="rulesBtn">Rules</button><button class="btn" id="fullBtn">Full screen</button></div>
+  </header>
+  <main class="stage" id="stage" aria-live="polite"></main>
+  <div id="teams"></div>
+</div>
+
+<div class="layer" id="rules" hidden><div class="panel">
+  <h2>Rules</h2>
+  <ol>
+    <li>Play in teams. One player of the team sits in the <b>hot seat</b> – with the back to the board.</li>
+    <li>The team sees the word and explains it <b>in English</b>. The player in the hot seat guesses.</li>
+    <li>Not allowed: German words, the word itself or parts of it, spelling, pointing at things in the room.</li>
+    <li>Right guess = <b>+1 point</b>, then the next word comes. You can skip a word (2 times per turn).</li>
+    <li>Foul (German, word said, spelled) = <b>−1 point</b>.</li>
+    <li>Each turn lasts 60 seconds. Then the next team comes, with a new player in the hot seat.</li>
+    <li>The team with the most points wins.</li>
+  </ol>
+  <p class="label">Teacher: Space = got it · S = skip · F = foul</p>
+  <button class="btn gold" id="rulesClose" style="align-self:flex-start">OK</button>
+</div></div>
+
+<div class="layer" id="setup" hidden><div class="panel">
+  <h2>Settings</h2>
+  <div class="label">Word lists</div><div class="decks" id="decks"></div>
+  <div class="label">Own words (optional, one per line: English ; German)</div>
+  <textarea id="own" spellcheck="false" placeholder="dolphin ; Delfin"></textarea>
+  <div class="label">Time per turn</div><div class="opts" data-k="time"><button class="opt" data-v="45">45 s</button><button class="opt" data-v="60">60 s</button><button class="opt" data-v="90">90 s</button></div>
+  <div class="label">Skips per turn</div><div class="opts" data-k="skips"><button class="opt" data-v="0">0</button><button class="opt" data-v="1">1</button><button class="opt" data-v="2">2</button><button class="opt" data-v="3">3</button></div>
+  <div class="label">German under the word</div><div class="opts" data-k="de"><button class="opt" data-v="1">show</button><button class="opt" data-v="0">hide</button></div>
+  <div class="label">Teams</div><div class="teamrow" id="teamIn"></div>
+  <div class="row" style="justify-content:flex-start"><button class="btn" id="addT">+ Team</button><button class="btn" id="delT">− Team</button></div>
+  <div class="msg" id="msg"></div>
+  <div class="row" style="justify-content:flex-start"><button class="btn gold" id="apply">Start new game</button><button class="btn" id="cancel">Cancel</button></div>
+</div></div>
+
+<script>
+const DECKS=[{"name": "Help!", "w": [["accident", "Unfall"], ["emergency", "Notfall"], ["ambulance", "Rettungswagen"], ["fire brigade", "Feuerwehr"], ["helicopter", "Hubschrauber"], ["rescue team", "Rettungsteam"], ["fireman / firewoman", "Feuerwehrmann"], ["mountain rescue", "Bergrettung"], ["police", "Polizei"], ["hospital", "Krankenhaus"], ["coastguard", "Küstenwache"], ["storm", "Sturm"], ["fire", "Feuer"], ["rock", "Felsen"], ["medicine", "Medizin"], ["backpack", "Rucksack"], ["forest", "Wald"], ["mountain", "Berg"], ["adventure", "Abenteuer"], ["lake", "See"], ["climber", "Kletterer"], ["rescue", "retten"], ["shout", "rufen"], ["radio", "funken"], ["arrive", "ankommen"], ["land", "landen"], ["happen", "passieren"], ["phone", "anrufen"], ["push", "schieben"], ["climb", "klettern"], ["crash into", "zusammenstoßen mit"], ["slip on", "ausrutschen auf"], ["fall down", "hinunterfallen"], ["fly up", "hinauffliegen"], ["break", "brechen"], ["be in danger", "in Gefahr sein"], ["be lucky", "Glück haben"], ["be safe", "in Sicherheit sein"], ["jump into the river", "in den Fluss springen"], ["stay", "bleiben"], ["windy", "windig"], ["stormy", "stürmisch"], ["dark", "dunkel"], ["wet", "nass"], ["sunny", "sonnig"], ["rainy", "regnerisch"], ["foggy", "neblig"], ["alone", "allein"]]}, {"name": "Unit 1 · School", "w": [["timetable", "Stundenplan"], ["French", "Französisch"], ["English", "Englisch"], ["maths", "Mathematik"], ["design and technology", "Technik und Design"], ["music", "Musik"], ["geography", "Geografie"], ["history", "Geschichte"], ["physical education", "Bewegung und Sport"], ["information technology", "Informatik"], ["art", "Kunst"], ["science", "Naturwissenschaft"], ["lunch break", "Mittagspause"], ["finish", "fertig werden"], ["get dressed", "sich anziehen"], ["go for a walk", "spazieren gehen"], ["important", "wichtig"], ["daily", "täglich"], ["everyone", "jeder"], ["somewhere", "irgendwo"], ["against", "gegen"], ["meet", "treffen (Freunde)"], ["read", "lesen (ein Buch)"], ["biology", "Biologie"], ["tell", "erzählen (eine Geschichte)"], ["furious", "wütend"], ["chemistry", "Chemie"], ["speak", "sprechen (Englisch)"], ["religious education", "Religion"], ["German", "Deutsch"], ["physics", "Physik"], ["school subjects", "Schulfächer"], ["food and nutrition", "Ernährung und Haushalt"], ["social studies", "Sozialkunde"], ["Spanish", "Spanisch"], ["poisonous", "giftig"], ["be", "sein"], ["do", "tun (machen)"], ["go", "gehen"], ["have", "haben"], ["come", "kommen"], ["give", "geben"], ["make", "machen (herstellen)"], ["see", "sehen"], ["hit", "schlagen (jemanden)"], ["wake up", "aufwachen"], ["lesson", "Unterrichtsstunde"], ["primary school", "Volksschule"], ["secondary school", "Mittelschule"], ["get", "bekommen"], ["feel", "fühlen"], ["find", "finden"], ["leave", "verlassen (weggehen)"]]}, {"name": "Unit 2 · How embarrassing", "w": [["online safety", "Sicherheit im Internet"], ["opinion", "Meinung"], ["webpage", "Webseite"], ["organise", "organisieren"], ["surprise party", "Überraschungsparty"], ["admission fee", "Eintrittspreis"], ["artist", "Künstler"], ["exhibition", "Ausstellung"], ["dirty", "schmutzig"], ["be part of", "Teil von etwas sein"], ["sculpture", "Skulptur"], ["be worth", "wert sein"], ["behaviour", "Verhalten"], ["mess", "Durcheinander"], ["pass on", "(ein Passwort) weitergeben"], ["post", "posten"], ["posting", "Beitrag"], ["tip", "Tipp"], ["possible", "möglich"], ["anyone", "irgendjemand"], ["contact", "kontaktieren"], ["awesome", "super"], ["difficult", "schwierig"], ["confusing", "verwirrend"], ["exciting", "spannend"], ["funny", "lustig"], ["embarrassed", "peinlich berührt"], ["boring", "langweilig"]]}, {"name": "Ancient Egypt", "w": [["Egypt", "Ägypten"], ["ancient", "alt"], ["temple", "Tempel"], ["leaf – two leaves", "Blatt – zwei Blätter"], ["hieroglyphics", "Hieroglyphen"], ["god", "Gott"], ["priest", "Priester"], ["pharaoh", "Pharao"], ["Nile", "Nil"], ["sell", "verkaufen"], ["goddess", "Göttin"], ["barefoot", "barfuß"], ["scientist", "Wissenschaftler"], ["be shocked", "schockiert sein"], ["wall painting", "Wandgemälde"], ["ox – two oxen", "Ochse – zwei Ochsen"], ["naked", "nackt"], ["tomb", "Grab"], ["wool", "Wolle"], ["sarcophagus", "Sarkophag"], ["spirit", "Geist"], ["be born", "geboren werden"], ["slave", "Sklave"], ["pyramids", "Pyramiden"], ["actually", "eigentlich"], ["curse", "Fluch"], ["fat", "Fett"], ["Egyptian", "Ägypter"], ["weaver", "Weber"], ["camel", "Kamel"], ["palm tree", "Palme"], ["sacred animal", "heiliges Tier"], ["juggler", "Jongleur"], ["cattle", "Vieh"], ["goat", "Ziege"], ["care about", "sich um etwas kümmern"], ["be made of", "bestehen aus"], ["farmer", "Bauer"], ["acrobat", "Akrobat"], ["human", "Mensch"], ["probably", "wahrscheinlich"], ["servant", "Diener"], ["fill", "füllen"], ["leather", "Leder"], ["soldier", "Soldat"], ["invent", "erfinden"], ["mostly", "meistens"], ["discover", "entdecken"], ["guard", "bewachen"]]}, {"name": "Asking the way", "w": [["cinema", "Kino"], ["lamp post", "Straßenlaterne"], ["church", "Kirche"], ["chemist’s", "Apotheke"], ["map", "Karte"], ["too far to walk", "zu weit zum Gehen"], ["until", "bis"], ["change trains", "umsteigen"], ["traffic lights", "Ampel"], ["roundabout", "Kreisverkehr"], ["airport", "Flughafen"], ["go round the corner", "um die Ecke gehen"], ["police station", "Polizeistation"], ["take the second right", "zweite Straße rechts nehmen"], ["music shop", "Musikgeschäft"], ["path", "Weg"], ["railway / train station", "Bahnhof"], ["shopping centre", "Einkaufszentrum"], ["at all", "überhaupt (nicht)"], ["above", "über"], ["go straight ahead", "geradeaus gehen"], ["as far as", "bis zu"], ["supermarket", "Supermarkt"], ["in front of", "vor"], ["turn left", "links abbiegen"], ["post office", "Postamt"], ["reach", "erreichen"], ["cross a bridge", "Brücke überqueren"], ["pavement", "Gehsteig"], ["tourist office", "Tourismusbüro"], ["zebra crossing", "Zebrastreifen"], ["through", "durch"], ["hospital", "Krankenhaus"], ["intersection", "Kreuzung"], ["go straight on", "geradeaus weitergehen"], ["go along the road", "Straße entlanggehen"], ["next to", "neben"], ["mountain", "Berg"], ["between", "zwischen"], ["lake", "See"], ["river", "Fluss"], ["get to", "hinkommen zu"], ["read the map", "Karte lesen"], ["cross the street", "Straße überqueren"], ["castle", "Burg"], ["street", "Straße"], ["road", "Straße (größer)"], ["skyscraper", "Wolkenkratzer"], ["farm", "Bauernhof"], ["city hall", "Rathaus"], ["stadium", "Stadion"], ["bridge", "Brücke"], ["building", "Gebäude"], ["cave", "Höhle"], ["forest", "Wald"], ["hill", "Hügel"], ["market square", "Marktplatz"], ["fountain", "Brunnen"], ["bus stop", "Bushaltestelle"], ["slow", "langsam"], ["polite", "höflich"]]}, {"name": "Outdoor adventure", "w": [["explore", "erforschen"], ["night", "Nacht"], ["wear", "tragen (Kleidung)"], ["tree house", "Baumhaus"], ["build", "bauen"], ["yesterday", "gestern"], ["go rock climbing", "klettern gehen"], ["make the bed", "Bett machen"], ["on the left/right-hand side", "auf der linken/rechten Seite"], ["help in the kitchen", "in der Küche helfen"], ["adventure camp", "Abenteuercamp"], ["take with you", "mitnehmen"], ["rules", "Regeln"], ["at the camp", "im Camp"], ["life jacket", "Schwimmweste"], ["fast", "schnell"], ["take a ride", "Fahrt machen"], ["suddenly", "plötzlich"], ["fall out of", "herausfallen aus"], ["beach", "Strand"], ["swimmer", "Schwimmer"], ["large", "groß"], ["dangerous", "gefährlich"], ["picnic area", "Picknickplatz"], ["in the morning", "am Vormittag"], ["every day", "jeden Tag"], ["tonight", "heute Abend"], ["outdoor", "im Freien"], ["in the evening", "am Abend"], ["flashlight", "Taschenlampe (amerik.)"], ["torch", "Taschenlampe (brit.)"], ["get", "bekommen"], ["before", "vor"], ["leave", "verlassen"], ["on the river", "auf dem Fluss"], ["go hiking", "wandern gehen"], ["town", "Stadt"], ["go rafting", "Rafting machen"], ["treasure", "Schatz"], ["go skydiving", "Fallschirmspringen gehen"], ["next week", "nächste Woche"], ["clean up", "sauber machen"], ["down to the river", "hinunter zum Fluss"], ["in the middle", "in der Mitte"], ["sail", "segeln"], ["rope", "Seil"], ["rafting boat", "Schlauchboot"], ["take part", "teilnehmen"], ["go bungee jumping", "Bungeejumping machen"], ["turn on", "(das GPS) einschalten"], ["make a campfire", "Lagerfeuer machen"], ["sportsman / sportswoman", "Sportler"], ["go mountain biking", "Mountainbiken gehen"], ["bring", "mitbringen"], ["holiday camp", "Ferienlager"], ["exciting", "spannend"], ["meadow", "Wiese"], ["desert", "Wüste"], ["volcano", "Vulkan"], ["lake", "See"], ["moon", "Mond"], ["sun", "Sonne"], ["stars", "Sterne"], ["pond", "Teich"], ["waterfall", "Wasserfall"], ["valley", "Tal"], ["fields", "Felder"], ["sleeping bag", "Schlafsack"], ["backpack", "Rucksack"], ["village", "Dorf"], ["beautiful", "schön"], ["cycle", "Rad fahren"], ["windsurf", "windsurfen"], ["awesome", "super"], ["sky", "Himmel"], ["tidy up", "aufräumen"], ["stay", "bleiben"], ["in the afternoon", "am Nachmittag"], ["play volleyball", "Volleyball spielen"], ["play football", "Fußball spielen"], ["play basketball", "Basketball spielen"], ["motorway", "Autobahn"], ["sea", "Meer"]]}, {"name": "Weather", "w": [["weather forecast", "Wettervorhersage"], ["hot", "heiß"], ["cold", "kalt"], ["thunderstorm", "Gewitter"], ["weatherman", "Wettermoderator"], ["weatherwoman", "Wettermoderatorin"], ["snowy", "verschneit"], ["cloudy", "bewölkt"], ["windy", "windig"], ["rainy", "regnerisch"], ["sunny", "sonnig"], ["North", "Norden"], ["East", "Osten"], ["South", "Süden"], ["West", "Westen"], ["coast", "Küste"], ["continue", "weitergehen"], ["dry", "trocken"], ["give way", "nachlassen"], ["temperature", "Temperatur"], ["clear up", "aufklaren"], ["outlook", "Aussichten"], ["all day", "den ganzen Tag"], ["fog", "Nebel"], ["snow", "Schnee"], ["cloud", "Wolke"], ["make sure", "sicherstellen"], ["rise", "steigen"], ["weather report", "Wetterbericht"], ["rainbow", "Regenbogen"], ["degree", "Grad"], ["promise", "Versprechen"], ["apologise", "sich entschuldigen"], ["pack", "packen"], ["raincoat", "Regenmantel"], ["turn off/on", "aus-/einschalten"], ["turn up/down", "lauter/leiser drehen"], ["unpack", "auspacken"], ["average", "durchschnittlich"], ["below", "unter"], ["generally", "im Allgemeinen"], ["rainfall", "Niederschlag"], ["record", "aufzeichnen"], ["sea level", "Meeresspiegel"], ["starting point", "Ausgangspunkt"], ["throughout the year", "ganze Jahr über"], ["wet", "nass"], ["freezing", "eiskalt"], ["flood", "Überschwemmung"], ["hurricane", "Hurrikan"], ["icy", "eisig"], ["hailing", "hagelnd"], ["rain", "Regen"], ["hail", "hageln"], ["earthquake", "Erdbeben"], ["hottest day", "heißeste Tag"], ["coldest day", "kälteste Tag"]]}, {"name": "Animals", "w": [["mammals", "Säugetiere"], ["dolphin", "Delfin"], ["moose", "Elch"], ["cheetah", "Gepard"], ["rhino", "Nashorn"], ["antelope", "Antilope"], ["seal", "Robbe"], ["whale", "Wal"], ["chimpanzee", "Schimpanse"], ["birds", "Vögel"], ["swan", "Schwan"], ["ostrich", "Strauß"], ["eagle", "Adler"], ["falcon", "Falke"], ["emperor penguin", "Kaiserpinguin"], ["peafowl / peacock", "Pfau"], ["reptiles", "Reptilien"], ["iguana", "Leguan"], ["anaconda", "Anakonda"], ["crocodile", "Krokodil"], ["king cobra", "Königskobra"], ["turtle", "Meeresschildkröte"], ["tortoise", "Landschildkröte"], ["amphibians", "Amphibien"], ["frog", "Frosch"], ["toad", "Kröte"], ["fish", "Fische"], ["tuna", "Thunfisch"], ["great white shark", "weißer Hai"], ["jellyfish", "Qualle"], ["insects", "Insekten"], ["ladybug / ladybird", "Marienkäfer"], ["mosquito", "Gelse"], ["mantis", "Gottesanbeterin"], ["dragonfly", "Libelle"], ["habitat", "Lebensraum"], ["rainforest", "Regenwald"], ["desert", "Wüste"], ["towel", "Handtuch"], ["ton", "Tonne"], ["Arctic tundra", "arktische Tundra"], ["swamp", "Sumpf"], ["jungle", "Dschungel"], ["ocean", "Ozean"], ["coral reef", "Korallenriff"], ["forest", "Wald"], ["play with a pet", "mit einem Haustier spielen"], ["walk a pet", "mit einem Haustier Gassi gehen"], ["be in trouble", "in Schwierigkeiten sein"], ["look after a pet", "sich um ein Haustier kümmern"], ["feed a pet", "Haustier füttern"], ["stroke a pet", "Haustier streicheln"], ["dry a pet", "Haustier abtrocknen"], ["turn around", "sich umdrehen"], ["brush your pet", "dein Haustier bürsten"], ["keep someone company", "jemandem Gesellschaft leisten"], ["weigh", "wiegen"], ["high", "hoch"], ["safe", "sicher"], ["fierce", "wild"], ["nocturnal", "nachtaktiv"], ["friendly", "freundlich"], ["popular", "beliebt"], ["ugly", "hässlich"], ["stripy", "gestreift"], ["heavy", "schwer"], ["poisonous", "giftig"], ["fast", "schnell"], ["feathered", "gefiedert"], ["slow", "langsam"], ["spotted", "gefleckt"], ["scaly", "schuppig"], ["small", "klein"], ["large", "groß"], ["colourful", "bunt"], ["cute", "süß"], ["deep", "tief"], ["perfect", "perfekt"], ["all the time", "ganze Zeit"]]}, {"name": "Family", "w": [["parents", "Eltern"], ["mother", "Mutter"], ["father", "Vater"], ["siblings", "Geschwister"], ["brother", "Bruder"], ["sister", "Schwester"], ["husband", "Ehemann"], ["wife", "Ehefrau"], ["son", "Sohn"], ["daughter", "Tochter"], ["child / children", "Kind"], ["baby / newborn", "Baby"], ["grandparents", "Großeltern"], ["grandmother / grandma", "Großmutter"], ["grandfather / grandpa", "Großvater"], ["grandchild", "Enkelkind"], ["granddaughter", "Enkeltochter"], ["grandson", "Enkelsohn"], ["parents-in-law", "Schwiegereltern"], ["sister-in-law / brother-in-law", "Schwägerin"], ["half-brother / half-sister", "Halbbruder"], ["stepmother / stepfather", "Stiefmutter"], ["stepsister / stepbrother", "Stiefschwester"], ["stepson / stepdaughter", "Stiefsohn"], ["boyfriend", "Freund (Partner)"], ["girlfriend", "Freundin (Partnerin)"], ["foster family", "Pflegefamilie"], ["relatives", "Verwandten"], ["uncle", "Onkel"], ["aunt", "Tante"], ["auntie", "Tante (liebevoll)"], ["niece", "Nichte"], ["nephew", "Neffe"], ["married", "verheiratet"], ["separated", "getrennt"], ["divorced", "geschieden"], ["be related to", "verwandt sein mit"], ["hopefully", "hoffentlich"], ["be proud of", "stolz sein auf"], ["calm", "ruhig"], ["family get-together", "Familientreffen"], ["sense of humour", "Sinn für Humor"]]}, {"name": "Homes", "w": [["house", "Haus"], ["home", "Zuhause"], ["roof", "Dach"], ["wall", "Wand"], ["room", "Zimmer"], ["window", "Fenster"], ["cellar", "Keller"], ["staircase", "Treppe"], ["tree house", "Baumhaus"], ["trailer", "Wohnwagen"], ["cottage", "Häuschen"], ["ground", "Boden"], ["underneath", "darunter"], ["electricity", "Strom"], ["cheap", "billig"], ["movable", "beweglich"], ["stilts", "Stelzen"], ["island", "Insel"], ["reed", "Schilf"], ["neighbours", "Nachbarn"], ["kitchen", "Küche"], ["living room", "Wohnzimmer"], ["bathroom", "Badezimmer"], ["bedroom", "Schlafzimmer"], ["dining room", "Esszimmer"], ["library", "Bibliothek"], ["hall", "Vorraum"], ["wardrobe", "Kleiderkasten"], ["bed", "Bett"], ["bedside table", "Nachtkästchen"], ["radiator", "Heizkörper"], ["armchair", "Lehnsessel"], ["carpet", "Teppich"], ["lamp", "Lampe"], ["fridge", "Kühlschrank"], ["cooker", "Herd"], ["curtain", "Vorhang"], ["sink", "Spüle"], ["cupboard", "Kasten"], ["table", "Tisch"], ["chair", "Sessel"], ["rug", "kleiner Teppich"], ["shelf", "Regal"], ["hammock", "Hängematte"], ["plastic", "Plastik"], ["leather", "Leder"], ["cotton", "Baumwolle"], ["metal", "Metall"], ["float", "schwimmen"], ["whose", "wessen"], ["furniture", "Möbel"], ["transport", "transportieren"]]}, {"name": "In a shop", "w": [["price", "Preis"], ["magazine", "Zeitschrift"], ["customer", "Kunde"], ["headphones", "Kopfhörer"], ["key ring", "Schlüsselanhänger"], ["changing room", "Umkleidekabine"], ["size", "Größe"], ["shop assistant", "Verkäufer"], ["expensive", "teuer"], ["cheap", "billig"], ["small", "klein"], ["medium", "mittel"], ["large", "groß"], ["try on", "anprobieren"], ["take", "nehmen"], ["everything", "alles"], ["these", "diese hier (Mehrzahl)"], ["those", "jene dort (Mehrzahl)"]]}];
+const COLORS=['#ffcc4d','#5ec8ff','#ff7aa8','#47d18c','#c49bff','#ff9f43'];
+const $=id=>document.getElementById(id);
+let G=null, bag=[], cur=null, left=0, tick=null, turn=null;
+const Sdef={decks:[1],time:60,skips:2,de:1,teams:['Team 1','Team 2','Team 3','Team 4'],own:''};
+function loadS(){ try{ return Object.assign({},Sdef,JSON.parse(localStorage.getItem('hotseat-settings')||'{}')); }catch(e){ return {...Sdef}; } }
+function saveS(){ try{ localStorage.setItem('hotseat-settings',JSON.stringify(G.s)); }catch(e){} }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function words(s){ const w=s.decks.flatMap(i=>DECKS[i]?DECKS[i].w:[]);
+  s.own.split(/\r?\n/).forEach(l=>{ if(!l.trim()) return; const [en,de]=l.split(/[;\t]/); w.push([en.trim(),(de||'').trim()]); }); return w; }
+function newGame(s){ G={s, teams:s.teams.map(n=>({name:n,score:0})), t:0}; bag=[]; idle(); }
+function next(){ if(!bag.length){ bag=shuffle(words(G.s).slice()); if(cur&&bag.length>1&&bag[0][0]===cur[0]) bag.push(bag.shift()); } cur=bag.shift(); }
+function teamsBar(){ const b=$('teams'); b.innerHTML='';
+  G.teams.forEach((t,k)=>{ const d=document.createElement('div'); d.className='team'+(k===G.t?' now':''); d.style.setProperty('--c',COLORS[k%6]);
+    d.innerHTML='<span></span><span class="pts"></span>'; d.firstChild.textContent=t.name; d.lastChild.textContent=t.score; b.appendChild(d); }); }
+function idle(msg){ clearInterval(tick); turn=null; const t=G.teams[G.t]; const st=$('stage');
+  st.innerHTML=`<div class="who">Next: <span></span></div><div class="word" style="font-size:clamp(30px,5vw,60px)">Hot seat, please!</div><div class="de">One player sits with the back to the board.</div><div class="row"><button class="btn big gold" id="go">Start (${G.s.time} s)</button></div>${msg||''}`;
+  st.querySelector('.who span').textContent=t.name; $('go').onclick=startTurn; teamsBar(); }
+function startTurn(){ if(!words(G.s).length){ alertMsg('No words – choose a word list in Settings.'); return; }
+  turn={got:[],skipped:[],fouls:0,skips:0}; left=G.s.time; next(); show();
+  tick=setInterval(()=>{ left--; const el=$('timer'); if(el){ el.textContent=left; el.classList.toggle('low',left<=10); } if(left<=0) endTurn(); },1000); }
+function alertMsg(t){ const st=$('stage'); const p=document.createElement('div'); p.className='de'; p.style.color='var(--hot)'; p.textContent=t; st.appendChild(p); }
+function show(){ const st=$('stage'); const t=G.teams[G.t];
+  st.innerHTML=`<div class="who"></div><div class="timer" id="timer">${left}</div><div class="word" id="word"></div>${G.s.de?'<div class="de" id="deW"></div>':''}
+    <div class="row"><button class="btn big ok" id="ok">✓ Got it</button><button class="btn big" id="skip">Skip (<span id="sk"></span>)</button><button class="btn big hot" id="foul">✗ Foul</button></div>`;
+  st.querySelector('.who').textContent=t.name+' · '+(turn.got.length)+' right'; $('word').textContent=cur[0]; if(G.s.de) $('deW').textContent=cur[1];
+  $('sk').textContent=G.s.skips-turn.skips; $('skip').disabled=turn.skips>=G.s.skips;
+  $('ok').onclick=gotIt; $('skip').onclick=skip; $('foul').onclick=foul; }
+function gotIt(){ if(!turn) return; turn.got.push(cur[0]); G.teams[G.t].score++; teamsBar(); next(); show(); }
+function skip(){ if(!turn||turn.skips>=G.s.skips) return; turn.skips++; turn.skipped.push(cur[0]); next(); show(); }
+function foul(){ if(!turn) return; turn.fouls++; turn.skipped.push(cur[0]); G.teams[G.t].score--; teamsBar(); next(); show(); }
+function endTurn(){ clearInterval(tick); const t=G.teams[G.t]; const tn=turn; turn=null;
+  const sum=`<div class="got">${t.name}: <b>${tn.got.length} right</b>${tn.fouls?' · '+tn.fouls+' foul'+(tn.fouls>1?'s':''):''}<br>${tn.got.map(w=>'<b>'+esc(w)+'</b>').join(' · ')}${tn.skipped.length?'<br>'+tn.skipped.map(w=>'<s>'+esc(w)+'</s>').join(' · '):''}</div>`;
+  G.t=(G.t+1)%G.teams.length; idle('<div class="timer low" style="font-size:clamp(28px,4vw,48px)">Time is up!</div>'+sum); }
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+addEventListener('keydown',e=>{ if(!turn||!$('setup').hidden||!$('rules').hidden||/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if(e.key===' '||e.key==='Enter'){ e.preventDefault(); gotIt(); } else if(e.key.toLowerCase()==='s') skip(); else if(e.key.toLowerCase()==='f') foul(); });
+
+/* Einstellungen */
+function openSetup(){ const s=G.s; const d=$('decks'); d.innerHTML='';
+  DECKS.forEach((k,i)=>{ const l=document.createElement('label'); l.className='deck'; l.innerHTML=`<input type="checkbox" value="${i}" ${s.decks.includes(i)?'checked':''}><span></span>`; l.lastChild.textContent=k.name+' ('+k.w.length+')'; d.appendChild(l); });
+  $('own').value=s.own; document.querySelectorAll('.opts[data-k]').forEach(g=>g.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',String(s[g.dataset.k])===o.dataset.v?'true':'false')));
+  teamIn(s.teams); $('msg').textContent=''; $('setup').hidden=false; }
+document.querySelectorAll('.opts[data-k]').forEach(g=>g.addEventListener('click',e=>{ const b=e.target.closest('.opt'); if(!b) return; g.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false')); }));
+function teamIn(names){ const b=$('teamIn'); b.innerHTML=''; names.forEach((n,k)=>{ const i=document.createElement('input'); i.type='text'; i.value=n; i.style.borderBottom='4px solid '+COLORS[k%6]; i.setAttribute('aria-label','Team '+(k+1)); b.appendChild(i); }); }
+const names=()=>[...$('teamIn').querySelectorAll('input')].map((i,k)=>i.value.trim()||'Team '+(k+1));
+$('addT').onclick=()=>{ const n=names(); if(n.length<6){ n.push('Team '+(n.length+1)); teamIn(n); } };
+$('delT').onclick=()=>{ const n=names(); if(n.length>2){ n.pop(); teamIn(n); } };
+$('apply').onclick=()=>{ const s={...G.s}; s.decks=[...$('decks').querySelectorAll('input:checked')].map(i=>+i.value); s.own=$('own').value;
+  document.querySelectorAll('.opts[data-k]').forEach(g=>{ const o=g.querySelector('[aria-pressed="true"]'); if(o) s[g.dataset.k]=+o.dataset.v; }); s.teams=names();
+  if(!words(s).length){ $('msg').textContent='Choose at least one word list or write your own words.'; return; }
+  G.s=s; saveS(); $('setup').hidden=true; newGame(s); };
+$('cancel').onclick=()=>{ $('setup').hidden=true; if(!turn) idle(); };
+$('setupBtn').onclick=()=>{ if(turn){ clearInterval(tick); turn=null; } openSetup(); };
+$('rulesBtn').onclick=()=>{ $('rules').hidden=false; $('rulesClose').focus(); };
+$('rulesClose').onclick=()=>$('rules').hidden=true;
+$('fullBtn').onclick=()=>{ const d=document.documentElement; try{ (document.fullscreenElement?document.exitFullscreen():d.requestFullscreen()).catch(()=>{}); }catch(e){} };
+newGame(loadS()); openSetup();
+</script>
+</body></html>

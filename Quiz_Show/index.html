@@ -1,0 +1,257 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Quiz Show Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Lexend:wght@400;600;800&display=swap">
+<style>
+/* Layout: Bühne für den Beamer – Kopfleiste, Spielbrett (Kategorien × Punkte), Teamleiste unten; Frage als Vollbild-Ebene */
+:root{
+  --stage:#0b3b2e; --stage2:#125742; --tile:#16684f; --tile-hi:#1d8564; --gold:#ffcf4a; --cream:#fdf6e3; --muted:#a8cfc0;
+  --used:#0e2f25; --danger:#ff6b6b; --line:rgba(253,246,227,.18);
+  --display:'Anton',Impact,'Arial Narrow',sans-serif; --body:'Lexend',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--cream);font-family:var(--body)}
+.wrap{height:100%;display:flex;flex-direction:column;gap:14px;background:radial-gradient(90% 70% at 50% 0%,var(--stage2),var(--stage) 70%);
+  padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));box-sizing:border-box}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,4vw,48px);margin:0;letter-spacing:.02em;color:var(--gold);text-wrap:balance}
+.sub{color:var(--muted);font-size:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+button{font-family:var(--body);cursor:pointer}
+.btn{font-weight:600;font-size:15px;padding:9px 14px;border-radius:10px;border:2px solid var(--line);background:rgba(253,246,227,.06);color:var(--cream)}
+.btn:hover,.btn:focus-visible{border-color:var(--gold);outline:none}
+.btn.gold{background:var(--gold);color:#2b2100;border-color:var(--gold)}
+.boardwrap{overflow:auto;flex:1;min-height:0}
+#board{display:grid;gap:10px;min-width:640px;height:100%;min-height:380px;box-sizing:border-box;grid-auto-rows:minmax(56px,1fr)}
+.cat{display:grid;place-items:center;text-align:center;padding:10px;border-radius:12px;background:rgba(0,0,0,.25);font-weight:800;
+  font-size:clamp(14px,1.6vw,22px);line-height:1.15;text-transform:uppercase;letter-spacing:.04em;text-wrap:balance}
+.tile{border:0;border-radius:12px;background:linear-gradient(180deg,var(--tile-hi),var(--tile));color:var(--gold);
+  font-family:var(--display);font-size:clamp(28px,4vw,54px);box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
+.tile:hover,.tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tile.used{background:var(--used);color:rgba(253,246,227,.2);box-shadow:none}
+#teams{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.team{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:14px;background:rgba(0,0,0,.28);border-bottom:5px solid var(--c)}
+.team .name{font-weight:800}
+.team .pts{font-family:var(--display);font-size:32px;min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.mini{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--cream);font-weight:800}
+/* Frage-Ebene */
+#q{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;text-align:center;
+  background:var(--stage);padding:24px max(24px,env(safe-area-inset-right,0px)) 24px max(24px,env(safe-area-inset-left,0px))}
+#q .meta{color:var(--gold);font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+#q .text{font-size:clamp(28px,5vw,64px);font-weight:800;line-height:1.2;max-width:22ch;text-wrap:balance}
+#q .ans{font-size:clamp(24px,4vw,48px);color:var(--gold);font-weight:800;max-width:24ch;text-wrap:balance}
+#q .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.timer{font-family:var(--display);font-size:clamp(28px,4vw,46px);color:var(--muted);font-variant-numeric:tabular-nums;min-height:1.1em}
+.timer.low{color:var(--gold)} .timer.out{color:var(--danger)}
+.award{border-bottom:5px solid var(--c)}
+/* Einstellungen */
+#setup{position:fixed;inset:0;z-index:30;overflow:auto;background:rgba(5,25,19,.85);display:grid;place-items:start center;padding:24px 16px}
+.panel{width:min(860px,100%);background:var(--stage2);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.panel h2{margin:0;font-family:var(--display);font-weight:400;font-size:30px;color:var(--gold)}
+.panel p{margin:0;color:var(--muted);line-height:1.5}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+input,textarea,select{font:15px var(--body);padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--cream)}
+textarea{min-height:220px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;white-space:pre;overflow:auto}
+.teamrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.msg{color:var(--gold);font-weight:600;min-height:1.2em}
+#rules{position:fixed;inset:0;z-index:30;overflow:auto;background:rgba(5,25,19,.9);display:grid;place-items:center;padding:24px 16px}
+.rl{margin:0;padding-left:26px;display:flex;flex-direction:column;gap:10px;font-size:clamp(17px,2vw,24px);line-height:1.4}
+.rl b{color:var(--gold)}
+.err{color:var(--danger)}
+@media (prefers-reduced-motion:no-preference){.tile{transition:transform .12s}.tile:not(.used):hover{transform:translateY(-2px)}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div><h1 id="title">Quiz Show</h1><div class="sub" id="subtitle"></div></div>
+    <div class="tools">
+      <button class="btn" id="openSetup">Fragen &amp; Teams</button>
+      <button class="btn" id="reset">Neue Runde</button>
+      <button class="btn" id="rulesBtn">Rules</button>
+      <button class="btn" id="full">Vollbild</button>
+    </div>
+  </header>
+  <div class="boardwrap"><div id="board" aria-label="Spielbrett"></div></div>
+  <div id="teams"></div>
+</div>
+
+<section id="q" hidden aria-live="polite">
+  <div class="meta" id="qMeta"></div>
+  <div class="timer" id="qTimer" aria-live="off"></div>
+  <div class="text" id="qText"></div>
+  <div class="ans" id="qAns" hidden></div>
+  <div class="row" id="qBtns"></div>
+</section>
+
+<section id="rules" hidden>
+  <div class="panel">
+    <h2>Rules</h2>
+    <ol class="rl">
+      <li>Play in teams. The teams take turns.</li>
+      <li>Your team chooses a category and the points, for example <b>Irregular verbs 300</b>.</li>
+      <li>Read the question. Talk in your team and agree on <b>one</b> answer. You have <b>30 seconds</b>.</li>
+      <li>Right answer: your team gets the points.</li>
+      <li>Wrong answer: the next team can try. Right answer = the points go to that team.</li>
+      <li>Only the team speaker answers. Shouting out answers: <b>−100</b> points.</li>
+      <li>100 = easy, 500 = very difficult. Think: Do you take a risk?</li>
+      <li>When all questions are played, the team with the most points wins.</li>
+    </ol>
+    <p>Teacher: change points with <b>−</b> and <b>+</b> next to each team (100 points per click).</p>
+    <div class="tools"><button class="btn gold" id="rulesClose">OK</button></div>
+  </div>
+</section>
+
+<section id="setup" hidden>
+  <div class="panel">
+    <h2>Fragen &amp; Teams</h2>
+    <p>Fragen aus Excel einfügen: vier Spalten <b>Kategorie · Punkte · Frage · Antwort</b>, eine Frage pro Zeile (Tabulator oder Strichpunkt getrennt). Bis zu 6 Kategorien, die Reihenfolge der Kategorien bleibt wie in der Tabelle.</p>
+    <div class="field"><label for="setName">Titel</label><input id="setName"></div>
+    <div class="field"><label for="setPick">Fertiges Spiel laden</label>
+      <select id="setPick"><option value="">– auswählen –</option></select></div>
+    <div class="field"><label for="setText">Fragen</label><textarea id="setText" spellcheck="false"></textarea></div>
+    <div class="tools"><button class="btn" id="copyHead">Kopfzeile kopieren</button><button class="btn" id="copyAll">Fragen kopieren</button></div>
+    <div class="field"><label>Teams</label><div class="teamrow" id="teamInputs"></div>
+      <div class="tools"><button class="btn" id="addTeam">+ Team</button><button class="btn" id="delTeam">− Team</button></div></div>
+    <div class="msg" id="setupMsg"></div>
+    <div class="tools"><button class="btn gold" id="apply">Übernehmen und spielen</button><button class="btn" id="cancel">Abbrechen</button></div>
+  </div>
+</section>
+
+<script>
+const COLORS=['#ffcf4a','#5ec8ff','#ff7aa8','#9be564','#c49bff','#ff9f43'];
+const SETS={
+ 'Help! + Unit 1 (SA 1)': `Emergency!;100;Which number do you call for an ambulance in Austria?;144
+Emergency!;200;Who do you call when a house is on fire?;the fire brigade
+Emergency!;300;What is „Küstenwache“ in English?;(the) coastguard
+Emergency!;400;Name two things the man with the jetpack does.;He flies up the mountain, finds you, checks your leg, gives you medicine, radios his team …
+Emergency!;500;Spell the word for „Hubschrauber“.;H-E-L-I-C-O-P-T-E-R
+Past simple -ed;100;play → past simple?;played
+Past simple -ed;200;stop → past simple?;stopped (double p!)
+Past simple -ed;300;carry → past simple?;carried
+Past simple -ed;400;Write the past simple: study – drop – phone;studied – dropped – phoned
+Past simple -ed;500;Make it negative: „Tom slipped on the rock.“;Tom didn't slip on the rock.
+Irregular verbs;100;go → past simple?;went
+Irregular verbs;200;buy → past simple?;bought
+Irregular verbs;300;catch → past simple?;caught
+Irregular verbs;400;bring and think → past simple?;brought, thought
+Irregular verbs;500;Find the mistake: „Yesterday I eated a pizza.“;Yesterday I ate a pizza.
+School subjects;100;„Mathematik“ in English?;Maths
+School subjects;200;In which subject do you paint and draw?;Art
+School subjects;300;In which subject do you learn about maps, countries and rivers?;Geography
+School subjects;400;In which subject do you make things out of wood and metal?;Design and Technology
+School subjects;500;Ask your partner about his or her favourite subject.;What's your favourite subject?
+was / were / did;100;I ___ at home yesterday.;was
+was / were / did;200;They ___ in the park last Sunday.;were
+was / were / did;300;___ you watch TV last night?;Did
+was / were / did;400;Make a question: „She phoned her mum.“;Did she phone her mum?
+was / were / did;500;„Did Ben help you?“ – „Yes, …“;Yes, he did.`,
+ 'Irregular verbs Teil 1–3': `be – get;100;be → past simple?;was / were
+be – get;200;begin → past simple?;began
+be – get;300;choose → past simple?;chose
+be – get;400;fight → past simple?;fought
+be – get;500;„fliegen“ – base form and past simple?;fly – flew
+get up – send;100;go → past simple?;went
+get up – send;200;know → past simple?;knew
+get up – send;300;hold → past simple?;held
+get up – send;400;lie (liegen) → past simple?;lay
+get up – send;500;lay (legen) → past simple?;laid
+shoot – write;100;swim → past simple?;swam
+shoot – write;200;teach → past simple?;taught
+shoot – write;300;steal → past simple?;stole
+shoot – write;400;wake up → past simple?;woke up
+shoot – write;500;„verbringen (Zeit)“ – base form and past simple?;spend – spent
+Find the mistake;100;He goed home.;He went home.
+Find the mistake;200;We buyed a new ball.;We bought a new ball.
+Find the mistake;300;I didn't went to school.;I didn't go to school.
+Find the mistake;400;Did you saw the film?;Did you see the film?
+Find the mistake;500;She thinked about it and writed a letter.;She thought about it and wrote a letter.`
+};
+const $=id=>document.getElementById(id);
+let G=null;   // {title, rows:[{cat,pts,q,a}], teams:[{name,score}], used:[]}
+
+function parse(txt){
+  const rows=[], errs=[];
+  txt.split(/\r?\n/).forEach((line,i)=>{ if(!line.trim()) return;
+    const p=line.includes('\t')?line.split('\t'):line.split(';');
+    if(p.length<4){ errs.push('Zeile '+(i+1)+': zu wenige Spalten'); return; }
+    const pts=parseInt(p[1],10);
+    if(/^kategorie/i.test(p[0].trim())) return;
+    if(isNaN(pts)){ errs.push('Zeile '+(i+1)+': Punkte fehlen'); return; }
+    rows.push({cat:p[0].trim(), pts, q:p[2].trim(), a:p.slice(3).join(';').trim()}); });
+  const cats=[...new Set(rows.map(r=>r.cat))];
+  if(cats.length>6) errs.push('Mehr als 6 Kategorien – nur die ersten 6 werden gezeigt.');
+  return {rows:rows.filter(r=>cats.slice(0,6).includes(r.cat)), errs};
+}
+const toText=rows=>rows.map(r=>[r.cat,r.pts,r.q,r.a].join(';')).join('\n');
+function save(){ try{ localStorage.setItem('quizshow-game-v2', JSON.stringify(G)); }catch(e){} }
+function load(){ try{ const s=localStorage.getItem('quizshow-game-v2'); if(s) return JSON.parse(s); }catch(e){} return null; }
+function newGame(title, rows, teams){ return {title, rows, teams: teams.map(n=>({name:n,score:0})), used:[]}; }
+
+function render(){
+  $('title').textContent=G.title||'Quiz Show';
+  const cats=[...new Set(G.rows.map(r=>r.cat))]; const vals=[...new Set(G.rows.map(r=>r.pts))].sort((a,b)=>a-b);
+  $('subtitle').textContent=cats.length+' Kategorien · '+G.rows.length+' Fragen · '+(G.rows.length-G.used.length)+' offen';
+  const b=$('board'); b.innerHTML=''; b.style.gridTemplateColumns='repeat('+cats.length+',minmax(100px,1fr))';
+  cats.forEach(c=>{ const d=document.createElement('div'); d.className='cat'; d.textContent=c; b.appendChild(d); });
+  vals.forEach(v=>cats.forEach(c=>{ const i=G.rows.findIndex(r=>r.cat===c&&r.pts===v);
+    const t=document.createElement('button'); t.className='tile'; if(i<0){ t.className+=' used'; t.disabled=true; t.textContent=''; }
+    else{ t.textContent=v; const used=G.used.includes(i); if(used) t.classList.add('used'); t.setAttribute('aria-label',c+' '+v+(used?' (gespielt)':''));
+      t.onclick=()=>ask(i); }
+    b.appendChild(t); }));
+  const tm=$('teams'); tm.innerHTML='';
+  G.teams.forEach((t,k)=>{ const d=document.createElement('div'); d.className='team'; d.style.setProperty('--c',COLORS[k%6]);
+    d.innerHTML='<span class="name"></span><span class="pts"></span><button class="mini" aria-label="minus 100">−</button><button class="mini" aria-label="plus 100">+</button>';
+    d.querySelector('.name').textContent=t.name; d.querySelector('.pts').textContent=t.score;
+    const [m,p]=d.querySelectorAll('.mini'); m.onclick=()=>{t.score-=100;save();render();}; p.onclick=()=>{t.score+=100;save();render();};
+    tm.appendChild(d); });
+}
+let tmr=null;
+function timer(on){ clearInterval(tmr); const el=$('qTimer'); el.className='timer'; el.textContent='';
+  if(!on) return; let n=30; el.textContent=n;
+  tmr=setInterval(()=>{ n--; el.textContent = n>0 ? n : 'Time is up!'; el.className='timer'+(n<=0?' out':n<=10?' low':''); if(n<=0) clearInterval(tmr); },1000); }
+function ask(i){
+  const r=G.rows[i]; timer(true); $('qMeta').textContent=r.cat+' · '+r.pts; $('qText').textContent=r.q; $('qAns').textContent=r.a; $('qAns').hidden=true;
+  const btns=$('qBtns'); btns.innerHTML='';
+  const show=document.createElement('button'); show.className='btn gold'; show.textContent='Antwort zeigen';
+  show.onclick=()=>{ timer(false); $('qAns').hidden=false; show.remove();
+    G.teams.forEach((t,k)=>{ const a=document.createElement('button'); a.className='btn award'; a.style.setProperty('--c',COLORS[k%6]); a.textContent=t.name+' +'+r.pts;
+      a.onclick=()=>{ t.score+=r.pts; close(i); }; btns.appendChild(a); });
+    const none=document.createElement('button'); none.className='btn'; none.textContent='Niemand'; none.onclick=()=>close(i); btns.appendChild(none); };
+  const back=document.createElement('button'); back.className='btn'; back.textContent='Zurück (nicht gespielt)'; back.onclick=()=>{ timer(false); $('q').hidden=true; };
+  btns.append(show, back); $('q').hidden=false; show.focus();
+}
+function close(i){ timer(false); if(!G.used.includes(i)) G.used.push(i); $('q').hidden=true; save(); render();
+  if(G.used.length===G.rows.length){ const best=[...G.teams].sort((a,b)=>b.score-a.score)[0];
+    $('qMeta').textContent='Ende'; $('qText').textContent=best.name+' wins!'; $('qAns').hidden=false; $('qAns').textContent=G.teams.map(t=>t.name+': '+t.score).join(' · ');
+    const b=$('qBtns'); b.innerHTML=''; const ok=document.createElement('button'); ok.className='btn gold'; ok.textContent='Fertig'; ok.onclick=()=>$('q').hidden=true; b.appendChild(ok); $('q').hidden=false; } }
+
+/* Einstellungen */
+function teamInputs(names){ const box=$('teamInputs'); box.innerHTML=''; names.forEach((n,k)=>{ const i=document.createElement('input'); i.value=n; i.id='team'+k; i.setAttribute('aria-label','Team '+(k+1)); i.style.borderBottom='4px solid '+COLORS[k%6]; box.appendChild(i); }); }
+function openSetup(){ $('setName').value=G.title; $('setText').value=toText(G.rows); teamInputs(G.teams.map(t=>t.name)); $('setupMsg').textContent=''; $('setup').hidden=false; }
+Object.keys(SETS).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent=k; $('setPick').appendChild(o); });
+$('setPick').onchange=e=>{ const k=e.target.value; if(!k) return; $('setText').value=SETS[k]; $('setName').value=k; };
+$('addTeam').onclick=()=>{ const n=[...$('teamInputs').querySelectorAll('input')].map(i=>i.value); if(n.length<6){ n.push('Team '+(n.length+1)); teamInputs(n);} };
+$('delTeam').onclick=()=>{ const n=[...$('teamInputs').querySelectorAll('input')].map(i=>i.value); if(n.length>2){ n.pop(); teamInputs(n);} };
+$('apply').onclick=()=>{ const {rows,errs}=parse($('setText').value); const msg=$('setupMsg');
+  if(!rows.length){ msg.className='msg err'; msg.textContent='Keine Fragen erkannt. '+errs.join(' · '); return; }
+  const names=[...$('teamInputs').querySelectorAll('input')].map((i,k)=>i.value.trim()||('Team '+(k+1)));
+  G=newGame($('setName').value.trim()||'Quiz Show', rows, names); save(); render(); $('setup').hidden=true;
+  if(errs.length){ console.warn(errs.join('\n')); } };
+$('cancel').onclick=()=>$('setup').hidden=true;
+async function copy(t, btn){ try{ await navigator.clipboard.writeText(t); btn.textContent='Kopiert'; }catch(e){ $('setText').select(); btn.textContent='Markiert – Strg+C'; } setTimeout(()=>{btn.textContent=btn.dataset.l},1600); }
+$('copyHead').dataset.l='Kopfzeile kopieren'; $('copyAll').dataset.l='Fragen kopieren';
+$('copyHead').onclick=e=>copy('Kategorie\tPunkte\tFrage\tAntwort', e.target);
+$('copyAll').onclick=e=>copy($('setText').value.replace(/;/g,'\t'), e.target);
+$('openSetup').onclick=openSetup;
+$('rulesBtn').onclick=()=>{ $('rules').hidden=false; $('rulesClose').focus(); };
+$('rulesClose').onclick=()=>$('rules').hidden=true;
+$('reset').onclick=()=>{ G.used=[]; G.teams.forEach(t=>t.score=0); save(); render(); };
+$('full').onclick=()=>{ const d=document.documentElement; (document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?.())?.catch?.(()=>{}); };
+addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(!$('rules').hidden) $('rules').hidden=true; else if(!$('q').hidden) $('q').hidden=true; });
+
+G=load()||newGame('Help! + Unit 1 (SA 1)', parse(SETS['Help! + Unit 1 (SA 1)']).rows, ['Team 1','Team 2','Team 3','Team 4']);
+render();
+</script>
+</body></html>

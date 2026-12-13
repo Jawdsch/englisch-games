@@ -1,0 +1,295 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Detective Cases</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Lexend:wght@400;600;700&display=swap">
+<style>
+/* Layout: Fallakte – oben Fall-Auswahl und Uhr, darunter Fall; links Verdächtige, Mitte Verhör (Chat), rechts Notizbuch */
+:root{
+  --desk:#2f3b46; --folder:#e8d39b; --paper:#fbf7ec; --ink:#1f2a44; --muted:#6b6457; --stamp:#c0392b; --ok:#2e7d4f; --tab:#d9bf76; --line:#d8ccad;
+  --me:#dfe9f7; --type:'Special Elite','Courier New',monospace; --body:'Lexend',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--body)}
+.page{max-width:1300px;margin:0 auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:#f3ead2}
+.cases{display:flex;gap:6px;flex-wrap:wrap}
+.case{font:600 15px var(--body);padding:8px 14px;border-radius:999px;border:2px solid rgba(243,234,210,.4);background:transparent;color:#f3ead2;cursor:pointer}
+.case[aria-pressed="true"]{background:var(--folder);color:var(--ink);border-color:var(--folder)}
+.clock{font:22px var(--type);display:flex;align-items:center;gap:14px}
+.clock b{font-weight:400} .clock.low b{color:#ffb3a7}
+.rulesbtn{font:600 15px var(--body);padding:8px 14px;border-radius:10px;border:2px solid var(--folder);background:var(--folder);color:var(--ink);cursor:pointer}
+.folder{margin-top:44px;background:var(--folder);border-radius:4px 18px 18px 18px;padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.35);position:relative}
+.folder .tabname{position:absolute;top:-30px;left:0;background:var(--tab);padding:5px 18px;border-radius:10px 10px 0 0;font:15px var(--type);letter-spacing:.1em}
+h1{font-family:var(--type);font-weight:400;font-size:clamp(30px,5vw,50px);margin:0 0 6px}
+.intro{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.intro{grid-template-columns:1fr}}
+.paper{background:var(--paper);border-radius:6px;padding:16px;box-shadow:0 2px 0 var(--line);min-width:0}
+.paper p{margin:0 0 8px;line-height:1.55;font-size:16px}
+.facts{font-family:var(--type);font-size:15px;line-height:1.7}
+.grid{display:grid;grid-template-columns:230px minmax(0,1fr) minmax(260px,320px);gap:14px;margin-top:16px;align-items:start}
+@media (max-width:1050px){.grid{grid-template-columns:200px minmax(0,1fr)}.notebook{grid-column:1/-1}}
+@media (max-width:640px){.grid{grid-template-columns:1fr}}
+.suspects{display:flex;flex-direction:column;gap:8px}
+.sus{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;border:2px solid transparent;background:var(--paper);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.sus[aria-pressed="true"]{border-color:var(--ink)}
+.sus:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+.face{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 18px var(--body);color:#fff;flex:none}
+.sus b{display:block}.sus small{color:var(--muted);display:block;line-height:1.3}
+.prog{font-size:12px;color:var(--muted)}
+.label{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 6px}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:430px;overflow:auto;padding-right:4px}
+.bub{max-width:88%;padding:9px 12px;border-radius:14px;line-height:1.45;font-size:16px}
+.bub.me{align-self:flex-end;background:var(--me);border-bottom-right-radius:4px}
+.bub.them{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.bub.them b{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.bub.confused{border-color:var(--stamp);color:var(--stamp)}
+.ask{margin-top:10px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.ask .text{font-size:18px;line-height:2.1}
+.gapin{font:700 17px var(--body);width:92px;padding:3px 6px;border:0;border-bottom:2px dashed var(--ink);background:#fff8e3;color:var(--ink);text-align:center;border-radius:4px 4px 0 0}
+.gapin:focus{outline:2px solid var(--stamp);outline-offset:1px}
+.build .words{font:18px var(--type);background:var(--paper);padding:6px 10px;border-radius:8px;display:inline-block}
+.build input{font:600 17px var(--body);width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:2px solid var(--line);margin-top:8px}
+.build input:focus{outline:none;border-color:var(--ink)}
+.hint{font-size:14px;color:var(--stamp);line-height:1.45}
+.notebook .entry{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.45;cursor:pointer}
+.notebook input{margin-top:3px;width:18px;height:18px;flex:none}
+.notebook .who{font-weight:700}
+.notes{max-height:340px;overflow:auto}
+.empty{color:var(--muted);font-size:14px}
+.btn{font:700 16px var(--body);padding:11px 16px;border-radius:10px;border:0;background:var(--stamp);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn.dark{background:var(--ink)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+select{font:600 15px var(--body);padding:8px;border-radius:8px;border:2px solid var(--ink);background:#fff;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.result{margin-top:10px;font-size:15px;line-height:1.5}
+.result.bad{color:var(--stamp)} .result.good{color:var(--ok)}
+.layer{position:fixed;inset:0;background:rgba(20,26,32,.7);display:grid;place-items:center;padding:16px;z-index:10;overflow:auto}
+.layer .paper{max-width:640px;position:relative;padding:26px;box-sizing:border-box;width:100%}
+.layer ol{margin:0 0 14px;padding-left:22px;display:flex;flex-direction:column;gap:8px;line-height:1.5}
+.stampmark{position:absolute;top:18px;right:18px;transform:rotate(-12deg);border:4px solid var(--ok);color:var(--ok);font:22px var(--type);padding:4px 12px;letter-spacing:.1em}
+.stampmark.red{border-color:var(--stamp);color:var(--stamp)}
+.stars{font-size:30px;letter-spacing:4px}
+</style>
+
+<div class="page">
+  <div class="top">
+    <div class="cases" id="cases"></div>
+    <div class="clock" id="clockBox">⏱ <b id="clock">40 min</b><button class="rulesbtn" id="rulesBtn">Rules</button></div>
+  </div>
+  <div class="folder">
+    <div class="tabname" id="tabname"></div>
+    <h1 id="title"></h1>
+    <div class="intro">
+      <div class="paper" id="intro"></div>
+      <div class="paper facts" id="facts"></div>
+    </div>
+    <div class="grid">
+      <div><p class="label">Suspects</p><div class="suspects" id="suspects"></div></div>
+      <div class="paper"><p class="label" id="talkLabel">Interview</p><div class="chat" id="chat"></div><div id="askBox"></div></div>
+      <div class="paper notebook"><p class="label">Notebook</p><div class="notes" id="notes"></div>
+        <div style="margin-top:12px" class="row">
+          <label for="accuse" class="label" style="margin:0">Who did it?</label>
+          <select id="accuse"><option value="">– choose –</option></select>
+        </div>
+        <p class="prog" style="margin:8px 0">Tick the two notes that don't fit together.</p>
+        <div class="row"><button class="btn" id="solve">Solve the case</button></div>
+        <div class="result" id="result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="layer" id="rules" hidden><div class="paper">
+  <h1 style="font-size:32px">Rules</h1>
+  <ol>
+    <li>You are the detective. Find out who did it.</li>
+    <li>Choose a suspect and ask your questions. <b>Write</b> the missing words (was, were, did …) or the whole question. Only correct questions get an answer!</li>
+    <li>Every question costs <b>1 minute</b>. Every mistake costs <b>2 more minutes</b>. You have <b>40 minutes</b>.</li>
+    <li>After two mistakes you see the right question – but you lose the time.</li>
+    <li>All answers go into your notebook. Read them carefully – somebody is lying!</li>
+    <li>To solve the case: choose the person and tick the <b>two notes that can't both be true</b>. A wrong guess costs <b>5 minutes</b>.</li>
+    <li>No time left = the case is closed and you lose. More minutes left = more stars ⭐.</li>
+  </ol>
+  <button class="btn dark" id="rulesClose">OK</button>
+</div></div>
+<div class="layer" id="solved" hidden><div class="paper"><div class="stampmark">SOLVED</div><h1 style="font-size:34px">Case closed</h1><div id="ending"></div><p class="stars" id="stars"></p><p class="facts" id="endStats"></p><div class="row"><button class="btn ghost" id="again">Play again</button><button class="btn dark" id="other">Next case</button></div></div></div>
+<div class="layer" id="timeup" hidden><div class="paper"><div class="stampmark red">CLOSED</div><h1 style="font-size:34px">Time's up!</h1><p>The headteacher is waiting – but you don't know who did it. The case is closed.</p><p>Tip: Don't guess. Read the questions carefully before you write.</p><button class="btn" id="retry">Try again</button></div></div>
+
+<script>
+/* Fragen: ___ = Lücke (a: Lösungen der Reihe nach); b = ganze Frage aus den Wörtern bauen. r = Antwort des Verdächtigen. */
+const CASES={
+ trophy:{ name:'The Missing Trophy', tab:'CASE FILE 2B-07', culprit:'lily',
+  intro:['Last Friday the school football trophy disappeared from the glass cabinet in the school hall. At 1 o’clock it was still there. At 3 o’clock it was gone!',
+         'Talk to the four suspects. Somebody isn’t telling the truth.'],
+  facts:'Place: school hall<br>Time: Friday, 1–3 p.m.<br>Object: football trophy',
+  sus:[
+   {id:'grant', name:'Mr Grant', role:'PE teacher', color:'#3b6ea5', qs:[
+     {q:'Where ___ you on Friday afternoon?', a:['were'], r:'I was in the gym. I had a PE lesson with class 2a from 1 to 3 o’clock.'},
+     {q:'What ___ you ___ (do) in the lesson?', a:['did','do'], r:'We played basketball. After the game the students had a shower and changed.'},
+     {q:'___ the trophy in the cabinet at lunchtime?', a:['Was'], r:'Yes, it was. I saw it at about quarter to one.'},
+     {q:'___ all your students with you the whole time?', a:['Were'], r:'Yes, they were. Only Sam went to the toilet at about 2 o’clock. He was back after five minutes – with empty hands.'},
+     {b:'you / leave / the gym', a:['Did you leave the gym?'], r:'No, I didn’t. I stayed there until 3 o’clock.'}]},
+   {id:'sam', name:'Sam', role:'student, class 2a', color:'#2e7d4f', qs:[
+     {q:'Which lesson ___ you have on Friday afternoon?', a:['did'], r:'We had PE with Mr Grant in the gym.'},
+     {q:'Why ___ you in the hall at 2 o’clock?', a:['were'], r:'I went to the toilet. The way to the toilet goes through the hall.'},
+     {q:'___ the trophy still in the cabinet?', a:['Was'], r:'No, it wasn’t! The cabinet was empty.'},
+     {q:'___ you ___ (see) anybody in the hall?', a:['Did','see'], r:'Yes, I did. I saw Lily from 2b. She had a big sports bag with her, and she walked very fast.'},
+     {b:'Lily / say / anything', a:['Did Lily say anything?'], r:'No, she didn’t. She didn’t look at me.'}]},
+   {id:'lily', name:'Lily', role:'student, class 2b, football team', color:'#b5527b', qs:[
+     {q:'Where ___ you after lunch on Friday?', a:['were'], r:'I was in the library. I did my homework there.'},
+     {q:'___ you alone?', a:['Were'], r:'Yes, I was. Nobody else was in the library.'},
+     {q:'___ you ___ (go) into the hall on Friday afternoon?', a:['Did','go'], r:'No, I didn’t! I didn’t go into the hall on Friday.'},
+     {q:'What ___ in your sports bag?', a:['was'], r:'My football boots and my football shirt. We had training at 4 o’clock.'},
+     {b:'you / happy / on Friday', a:['Were you happy on Friday?'], r:'No, I wasn’t. My grandma was in hospital. She loves football, and she was sad because she missed our big match.'}]},
+   {id:'holt', name:'Mrs Holt', role:'caretaker', color:'#8a5a2b', qs:[
+     {q:'What ___ you ___ (do) on Friday afternoon?', a:['did','do'], r:'I cleaned the library – the floor and the windows. I was there from 1 to 3 o’clock.'},
+     {q:'___ the library open?', a:['Was'], r:'No, it wasn’t. The library was closed all afternoon. Nobody could go in.'},
+     {q:'When ___ you ___ (clean) the cabinet in the hall?', a:['did','clean'], r:'At 1 o’clock. The trophy was still there.'},
+     {q:'Where ___ your keys?', a:['were'], r:'They were in my office next to the hall. I forgot to lock my office.'},
+     {b:'anybody / with you', a:['Was anybody with you?','Was anyone with you?'], r:'No. I was alone in the library all afternoon.'}]}],
+  proof:[['lily-0','sam-3'],['lily-1','sam-3'],['lily-2','sam-3'],['lily-0','holt-0'],['lily-0','holt-1'],['lily-0','holt-4'],['lily-1','holt-0'],['lily-1','holt-1'],['lily-1','holt-4']],
+  wrong:{grant:'Mr Grant was in the gym from 1 to 3 o’clock with 22 students. That’s a very good alibi.',
+         sam:'Sam was in the hall – but only for five minutes, and he came back with empty hands. Is somebody else lying?',
+         holt:'Mrs Holt was in the library all afternoon. Check what the other people say about the library.'},
+  ending:'<p>Lily looks at the floor. Then she says: “Yes, it was me. I took the trophy at about quarter to two. The key was in Mrs Holt’s office. I wanted to show the trophy to my grandma in hospital. She was so sad because she missed our big match. I wanted to bring it back on Monday. I’m sorry!”</p><p>The trophy is back in the cabinet. And next Saturday the whole football team visits Lily’s grandma in hospital – with the trophy.</p>'},
+ hamster:{ name:'The Missing Hamster', tab:'CASE FILE 2A-11', culprit:'jake',
+  intro:['On Wednesday morning Nugget, the class hamster of 2a, disappeared. At 8 o’clock he was in his cage. After the big break (9:50–10:10) the cage was open and Nugget was gone!',
+         'Talk to the four people. Somebody isn’t telling the truth.'],
+  facts:'Place: classroom 2a<br>Time: Wednesday, 9:50–10:10<br>Missing: Nugget, a brown hamster',
+  sus:[
+   {id:'emma', name:'Emma', role:'student, 2a – she feeds Nugget', color:'#b5527b', qs:[
+     {q:'When ___ you ___ (feed) Nugget?', a:['did','feed'], r:'At 8 o’clock, before the first lesson. He was in his cage, and I closed the door of the cage.'},
+     {q:'Where ___ you in the break?', a:['were'], r:'I was in the library with my friend Mia from 9:50 to 10:10.'},
+     {q:'___ anybody in the classroom when you left?', a:['Was'], r:'Yes – Jake. He said: “I need my phone.” All the other students were in the corridor.'},
+     {q:'___ the cage open after the break?', a:['Was'], r:'Yes, it was. And Nugget was gone! I cried.'},
+     {b:'you / tell / the teacher', a:['Did you tell the teacher?'], r:'Yes, I did. I told Ms Novak at 10:15.'}]},
+   {id:'jake', name:'Jake', role:'student, 2a', color:'#2e7d4f', qs:[
+     {q:'Where ___ you ___ (go) in the break?', a:['did','go'], r:'I went to the playground with my friends. We played football.'},
+     {q:'When ___ you ___ (leave) the classroom?', a:['did','leave'], r:'At 9:50, with all the others. I was the first one out!'},
+     {q:'___ the weather nice?', a:['Was'], r:'Yes, it was. It was warm and sunny.'},
+     {q:'___ you near the cage on Wednesday?', a:['Were'], r:'No, I wasn’t. I never go near the cage. Hamsters are boring.'},
+     {b:'you / see / Nugget / on Wednesday', a:['Did you see Nugget on Wednesday?'], r:'No, I didn’t. I never look at him.'}]},
+   {id:'novak', name:'Ms Novak', role:'Biology teacher', color:'#3b6ea5', qs:[
+     {q:'Which lesson ___ you have before the break?', a:['did'], r:'I had Biology with 2a. Nugget was in his cage. The children love him.'},
+     {q:'Where ___ you at 10 o’clock?', a:['were'], r:'I was in the staff room. I had a cup of tea.'},
+     {q:'What ___ you ___ (find) after the break?', a:['did','find'], r:'I found the cage open – and there was hamster food on Jake’s desk.'},
+     {q:'___ the students sad?', a:['Were'], r:'Yes, they were. Emma cried, and nobody wanted to do Maths.'},
+     {b:'the classroom door / locked', a:['Was the classroom door locked?'], r:'No, it wasn’t. We never lock it in the break.'}]},
+   {id:'brown', name:'Mr Brown', role:'school cook', color:'#8a5a2b', qs:[
+     {q:'What ___ you ___ (cook) on Wednesday?', a:['did','cook'], r:'I cooked spaghetti and a big carrot salad.'},
+     {q:'___ the playground open in the break?', a:['Was'], r:'No, it wasn’t. It rained all morning, so all the students stayed inside.'},
+     {q:'___ you ___ (hear) anything strange?', a:['Did','hear'], r:'Yes, I did. At about 10 o’clock I heard a little noise under the fridge.'},
+     {q:'Who ___ in the corridor next to the kitchen?', a:['was'], r:'A boy from 2a in a football shirt. He looked under every door. He was very nervous.'},
+     {b:'the boy / say / anything', a:['Did the boy say anything?'], r:'Yes. He asked me: “Did you see a little brown … ball?” Strange!'}]}],
+  proof:[['jake-0','brown-1'],['jake-2','brown-1'],['jake-1','emma-2'],['jake-3','novak-2']],
+  wrong:{emma:'Emma closed the cage at 8 o’clock, and Ms Novak saw Nugget in his cage in the Biology lesson. In the break Emma was in the library.',
+         novak:'Ms Novak was in the staff room with a cup of tea. Is somebody else lying?',
+         brown:'Mr Brown was in the kitchen all morning. He heard Nugget – he didn’t take him.'},
+  ending:'<p>Jake goes red. “OK, it was me. In the break I took Nugget out of his cage. I wanted to make a funny video for my friends. But Nugget jumped down and ran out of the classroom! I looked for him everywhere, but I didn’t find him. I was so scared. I’m really sorry.”</p><p>And Nugget? Mr Brown found him under the fridge in the kitchen – with a big piece of carrot. Now Jake helps Emma with Nugget every morning.</p>'}
+};
+const START=40, Q_COST=1, MISTAKE=2, WRONG_GUESS=5;
+const CONFUSED=['Sorry? I don’t understand your question.','What? Can you ask me again, please?','Hmm? That’s not a correct question, detective.','Sorry, what do you mean?'];
+const $=id=>document.getElementById(id);
+let C, caseId='trophy', cur, done, notes, mins, qn, mistakes, tries, over;
+
+/* ---------- Hilfen ---------- */
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>s.toLowerCase().replace(/[’`´]/g,"'").replace(/\s+/g,' ').trim();
+const normQ=s=>norm(s).replace(/\s*[?.!]+$/,'').replace(/\s+([?,])/g,'$1');
+function filled(q){ // fertige Frage zum Anzeigen
+  if(q.b) return q.a[0]; let i=0; return q.q.replace(/___/g,()=>q.a[i++]).replace(/\s*\([a-z ]+\)/g,''); }
+const BE=['was','were'], PASTS={do:'did',see:'saw',go:'went',clean:'cleaned',feed:'fed',leave:'left',find:'found',cook:'cooked',hear:'heard'};
+function hintFor(q, given){ // englischer Tipp nach dem ersten Fehler
+  if(q.b){ const want=q.a[0].split(' ')[0].toLowerCase();
+    if(BE.includes(want)) return 'Tip: There is no other verb in the question, so it starts with was or were. Then the person, then the rest.';
+    return 'Tip: Start with Did, then the person, then the verb in the base form (see, say, tell …). Don’t forget the question mark.'; }
+  for(let i=0;i<q.a.length;i++){ const w=norm(q.a[i]), g=norm(given[i]||''); if(g===w) continue;
+    if(BE.includes(w) && g==='did') return 'Tip: There is no other verb in this question – so we need was or were, not did.';
+    if(w==='did' && BE.includes(g)) return 'Tip: There is another verb in the question (do, see, go …) – so we need did.';
+    if(BE.includes(w) && BE.includes(g)) return 'Tip: I / he / she / it / one thing → was · you / we / they / more things → were.';
+    if(i>0 && PASTS[w] && g===PASTS[w]) return 'Tip: After did we use the base form: '+w+' – not '+g+'.';
+    if(i>0) return 'Tip: After did we use the base form of the verb in brackets.'; }
+  return 'Tip: Read the question again carefully.'; }
+
+/* ---------- Spielstand ---------- */
+function load(id){ caseId=id; C=CASES[id]; cur=C.sus[0].id; done={}; notes=[]; mins=START; qn=0; mistakes=0; tries=0; over=false;
+  document.querySelectorAll('.case').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===id?'true':'false'));
+  $('tabname').textContent=C.tab; $('title').textContent=C.name; $('intro').innerHTML=C.intro.map(p=>'<p>'+p+'</p>').join('');
+  $('accuse').innerHTML='<option value="">– choose –</option>'+C.sus.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  $('result').textContent=''; ['solved','timeup'].forEach(x=>$(x).hidden=true);
+  stats(); suspects(); interview(); notebook(); }
+function stats(){ $('facts').innerHTML=C.facts+'<br>Questions: '+qn+' · Mistakes: '+mistakes; $('clock').textContent=Math.max(0,mins)+' min';
+  $('clockBox').classList.toggle('low',mins<=10); }
+function spend(n){ mins-=n; stats(); if(mins<=0 && !over){ over=true; setTimeout(()=>{ $('timeup').hidden=false; $('retry').focus(); },700); } }
+const nDone=id=>Object.keys(done).filter(k=>k.startsWith(id+'-')).length;
+function suspects(){ const box=$('suspects'); box.innerHTML='';
+  C.sus.forEach(s=>{ const b=document.createElement('button'); b.className='sus'; b.setAttribute('aria-pressed',s.id===cur);
+    b.innerHTML=`<span class="face" style="background:${s.color}">${esc(s.name.replace(/^(Mr|Mrs|Ms) /,'')[0])}</span><span><b>${esc(s.name)}</b><small>${esc(s.role)}</small><span class="prog">${nDone(s.id)} / ${s.qs.length} questions</span></span>`;
+    b.onclick=()=>{ if(over) return; cur=s.id; tries=0; suspects(); interview(); }; box.appendChild(b); }); }
+
+/* ---------- Verhör ---------- */
+function interview(){
+  const s=C.sus.find(x=>x.id===cur); $('talkLabel').textContent='Interview with '+s.name; const chat=$('chat'); chat.innerHTML='';
+  s.qs.forEach((q,i)=>{ if(!done[cur+'-'+i]) return;
+    const me=document.createElement('div'); me.className='bub me'; me.textContent=filled(q);
+    const th=document.createElement('div'); th.className='bub them'; th.innerHTML='<b>'+esc(s.name)+'</b>'; th.append('“'+q.r+'”'); chat.append(me,th); });
+  const box=$('askBox'); box.innerHTML='';
+  const i=s.qs.findIndex((q,k)=>!done[cur+'-'+k]);
+  if(i<0){ const th=document.createElement('div'); th.className='bub them'; th.innerHTML='<b>'+esc(s.name)+'</b>“That’s all I know. Can I go now?”'; chat.appendChild(th); chat.scrollTop=chat.scrollHeight; return; }
+  if(!chat.children.length){ const th=document.createElement('div'); th.className='bub them'; th.innerHTML='<b>'+esc(s.name)+'</b>“Hello, detective. What do you want to know?”'; chat.appendChild(th); }
+  const q=s.qs[i]; const d=document.createElement('div'); d.className='ask'+(q.b?' build':'');
+  if(q.b){ d.innerHTML=`<div class="label" style="margin:0">Make a question</div><div><span class="words"></span><input id="bq" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" placeholder="Write the whole question …"></div>`;
+    d.querySelector('.words').textContent=q.b+' ?'; }
+  else { const t=document.createElement('div'); t.className='text'; const parts=q.q.split('___');
+    parts.forEach((p,k)=>{ t.append(p); if(k<parts.length-1){ const inp=document.createElement('input'); inp.className='gapin'; inp.setAttribute('aria-label','gap '+(k+1));
+      inp.autocomplete='off'; inp.setAttribute('autocapitalize','off'); inp.setAttribute('autocorrect','off'); inp.spellcheck=false; t.appendChild(inp); } });
+    const lab=document.createElement('div'); lab.className='label'; lab.style.margin='0'; lab.textContent='Complete the question'; d.append(lab,t); }
+  const row=document.createElement('div'); row.className='row'; const go=document.createElement('button'); go.className='btn dark'; go.textContent='Ask'; row.appendChild(go);
+  const hint=document.createElement('div'); hint.className='hint'; hint.id='hint';
+  d.append(row,hint); box.appendChild(d);
+  const inputs=[...d.querySelectorAll('input')]; inputs.forEach((inp,k)=>inp.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault(); if(k<inputs.length-1 && !inputs[k+1].value) inputs[k+1].focus(); else go.click(); }));
+  go.onclick=()=>ask(i, inputs.map(x=>x.value));
+  chat.scrollTop=chat.scrollHeight; if(inputs[0] && matchMedia('(pointer:fine)').matches) inputs[0].focus();
+}
+function ask(i, vals){
+  if(over) return; const s=C.sus.find(x=>x.id===cur), q=s.qs[i];
+  if(vals.some(v=>!v.trim())){ $('hint').textContent='Fill in all the gaps first.'; return; }
+  let ok, note='';
+  if(q.b){ const v=normQ(vals[0]); ok=q.a.some(a=>normQ(a)===v); if(ok && !/\?\s*$/.test(vals[0])) note=' (Don’t forget the question mark!)'; }
+  else ok=q.a.every((a,k)=>norm(a)===norm(vals[k]));
+  if(ok){ qn++; tries=0; done[cur+'-'+i]=true; notes.push(cur+'-'+i); spend(Q_COST); suspects(); interview(); notebook(); if(note) flash(note); return; }
+  mistakes++; tries++; spend(MISTAKE);
+  const th=document.createElement('div'); th.className='bub them confused'; th.innerHTML='<b>'+esc(s.name)+'</b>'; th.append('“'+CONFUSED[Math.floor(Math.random()*CONFUSED.length)]+'”  −'+MISTAKE+' min');
+  $('chat').appendChild(th); $('chat').scrollTop=$('chat').scrollHeight;
+  if(tries>=2){ qn++; tries=0; done[cur+'-'+i]=true; notes.push(cur+'-'+i);
+    setTimeout(()=>{ if(over) return; flash('The right question was: “'+filled(q)+'”'); suspects(); interview(); notebook(); }, 900); return; }
+  $('hint').textContent=hintFor(q, vals);
+}
+function flash(t){ const th=document.createElement('div'); th.className='hint'; th.style.marginTop='8px'; th.textContent=t; $('askBox').prepend(th); }
+
+/* ---------- Notizbuch und Lösung ---------- */
+function notebook(){ const box=$('notes'); box.innerHTML=''; if(!notes.length){ box.innerHTML='<p class="empty">Your notebook is empty. Ask some questions.</p>'; return; }
+  notes.forEach(k=>{ const [sid,i]=k.split('-'); const s=C.sus.find(x=>x.id===sid); const row=document.createElement('label'); row.className='entry';
+    row.innerHTML=`<input type="checkbox" value="${k}"><span><span class="who">${esc(s.name)}</span>: <span class="txt"></span></span>`;
+    row.querySelector('.txt').textContent=s.qs[+i].r; box.appendChild(row); }); }
+$('solve').onclick=()=>{ if(over) return; const who=$('accuse').value; const ticked=[...document.querySelectorAll('#notes input:checked')].map(x=>x.value); const r=$('result');
+  if(!who){ r.className='result bad'; r.textContent='First choose a person.'; return; }
+  if(who!==C.culprit){ r.className='result bad'; r.textContent=C.wrong[who]+' −'+WRONG_GUESS+' min'; mistakes++; spend(WRONG_GUESS); return; }
+  if(ticked.length!==2){ r.className='result bad'; r.textContent='Good idea! Now tick exactly two notes that show the person is lying.'; return; }
+  if(!C.proof.some(p=>p.every(x=>ticked.includes(x)))){ r.className='result bad'; r.textContent='Those two notes don’t prove it. Find two answers that can’t both be true. −'+WRONG_GUESS+' min'; mistakes++; spend(WRONG_GUESS); return; }
+  over=true; $('ending').innerHTML=C.ending; const st=mins>=20?3:mins>=10?2:1; $('stars').textContent='⭐'.repeat(st)+'☆'.repeat(3-st);
+  $('endStats').textContent='Minutes left: '+mins+' · Questions: '+qn+' · Mistakes: '+mistakes;
+  try{ const key='detective-best-'+caseId; const b=+localStorage.getItem(key)||0; if(mins>b) localStorage.setItem(key,mins); }catch(e){}
+  $('solved').hidden=false; $('again').focus(); };
+
+/* ---------- Start ---------- */
+Object.entries(CASES).forEach(([id,c])=>{ const b=document.createElement('button'); b.className='case'; b.dataset.c=id; b.textContent=c.name; b.onclick=()=>load(id); $('cases').appendChild(b); });
+$('rulesBtn').onclick=()=>{ $('rules').hidden=false; $('rulesClose').focus(); };
+$('rulesClose').onclick=()=>$('rules').hidden=true;
+$('again').onclick=()=>load(caseId); $('retry').onclick=()=>load(caseId);
+$('other').onclick=()=>{ const ids=Object.keys(CASES); load(ids[(ids.indexOf(caseId)+1)%ids.length]); };
+addEventListener('keydown',e=>{ if(e.key==='Escape') $('rules').hidden=true; });
+load('trophy'); $('rules').hidden=false;
+</script>
+</body></html>

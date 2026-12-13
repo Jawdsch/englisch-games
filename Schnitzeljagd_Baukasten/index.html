@@ -1,0 +1,249 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Schnitzeljagd-Baukasten</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap">
+<style>
+/* Layout: Werkzeug – Reiter oben (Allgemein, Stationen, Teams, Karten, Fertig), Formular links, Vorschau rechts */
+:root{
+  --bg:#f3f6f4; --panel:#ffffff; --ink:#18261f; --muted:#5b6b63; --line:#d6e0da; --accent:#1f7a52; --accent-ink:#ffffff; --soft:#e6f2ec; --warn:#b4541a; --bad:#c03a3a;
+  --body:'Lexend',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111a16;--panel:#18241e;--ink:#e6efe9;--muted:#9db0a6;--line:#2c3b33;--accent:#4fbf8a;--accent-ink:#0b1a12;--soft:#1f3329;--warn:#e7a26b;--bad:#f08a8a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111a16;--panel:#18241e;--ink:#e6efe9;--muted:#9db0a6;--line:#2c3b33;--accent:#4fbf8a;--accent-ink:#0b1a12;--soft:#1f3329;--warn:#e7a26b;--bad:#f08a8a;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body)}
+.page{max-width:1400px;margin:0 auto;padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(24px,3vw,32px);text-wrap:balance}
+.sub{color:var(--muted);font-size:14px;margin-top:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font:600 14px var(--body);padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:14px;align-items:start}
+@media (max-width:980px){.cols{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel h2{margin:0;font-size:18px}
+.f{display:flex;flex-direction:column;gap:5px}
+.f label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.f small{color:var(--muted);font-size:12px}
+input,textarea,select{font:15px var(--body);padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+textarea{min-height:64px;resize:vertical;line-height:1.45}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+@media (max-width:600px){.two,.three{grid-template-columns:1fr}}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.item .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item .head b{font-size:15px}
+.btn{font:600 14px var(--body);padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn:hover,.btn:focus-visible{border-color:var(--accent);outline:none}
+.btn.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.del{color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.route{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.route select{max-width:190px}
+.lockcode{font-family:var(--mono);font-size:15px;background:var(--soft);padding:4px 8px;border-radius:6px}
+.warn{color:var(--warn);font-size:14px;line-height:1.5;margin:0;padding-left:18px}
+.ok{color:var(--accent);font-weight:600}
+.preview{position:sticky;top:12px}
+iframe{width:100%;height:640px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.note{font-size:13px;color:var(--muted);line-height:1.5}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:700px){.cards{grid-template-columns:1fr}}
+.cardp{border:2px dashed var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--panel)}
+.cardp h3{margin:0;font-size:20px}
+.cardp .txt{white-space:pre-wrap;line-height:1.5}
+.badge{font-size:12px;color:var(--muted)}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;line-height:1.5}
+code{font-family:var(--mono);font-size:13px}
+</style>
+
+<div class="page">
+  <header>
+    <div><h1>Schnitzeljagd-Baukasten</h1><div class="sub">Stationen, Teams und Codes eintragen – daraus entsteht eine App wie die Kukulkan-Schnitzeljagd.</div></div>
+    <div class="tabs" role="tablist">
+      <button class="tab" id="helpBtn">Anleitung</button>
+      <button class="tab" role="tab" data-t="general" aria-selected="true">1 · Allgemein</button>
+      <button class="tab" role="tab" data-t="stations" aria-selected="false">2 · Stationen</button>
+      <button class="tab" role="tab" data-t="teams" aria-selected="false">3 · Teams</button>
+      <button class="tab" role="tab" data-t="cards" aria-selected="false">4 · Karten</button>
+      <button class="tab" role="tab" data-t="export" aria-selected="false">5 · Fertig</button>
+    </div>
+  </header>
+  <section class="panel" id="help" hidden>
+    <div class="row" style="justify-content:space-between"><h2>Anleitung</h2><button class="btn" id="helpClose">Schließen</button></div>
+    <ol class="steps">
+      <li><b>Allgemein:</b> Titel, Geschichte für den Start, Passwort (zum Zurücksetzen eines Tablets), Sperrzeit nach falscher Antwort, Schlusstext und die Rules für die Kinder.</li>
+      <li><b>Stationen:</b> pro Station ein Rätsel zum Ort, die Frage, die richtige Antwort (am besten eine Ziffer), einen Tipp und den Text für die Karte.</li>
+      <li><b>Teams:</b> jedes Team bekommt einen eigenen Code und eine eigene Reihenfolge. „Reihenfolgen automatisch verteilen“ erledigt das für dich. Der Schloss-Code wird automatisch berechnet.</li>
+      <li><b>Karten:</b> die Karten am PC drucken und an den Orten aufhängen.</li>
+      <li><b>Fertig:</b> Warnungen prüfen, die App als <code>index.html</code> herunterladen und auf GitHub hochladen (wie Kukulkan). Den Link bzw. QR-Code bekommen die Kinder.</li>
+      <li><b>Am Tag selbst:</b> Die Kinder öffnen den Link und loggen sich mit dem Team-Code ein. Ein Tablet setzt du mit „Reset (teacher)“ und deinem Passwort zurück.</li>
+    </ol>
+    <p class="note">Dein Stand wird in diesem Browser gespeichert. Zur Sicherheit unter „5 · Fertig“ das Projekt als Text kopieren.</p>
+  </section>
+  <div class="cols">
+    <section class="panel" id="form"></section>
+    <aside class="panel preview">
+      <div class="row" style="justify-content:space-between"><h2>Vorschau (Schüler-App)</h2><button class="btn" id="refresh">Neu laden</button></div>
+      <iframe id="pv" title="Vorschau der Schüler-App"></iframe>
+      <p class="note">In der Vorschau mit einem Team-Code einloggen. Fortschritt gilt nur für dieses Fenster; „Neu laden“ setzt die Vorschau zurück.</p>
+    </aside>
+  </div>
+</div>
+
+<script>
+const EXAMPLE={title:'Help! Rescue Mission',intro:'A climber is in danger on the mountain! Find all the stations, answer the questions and write down your numbers. At the end, open the lock and rescue the climber.',
+ password:'Lauriacum', lockout:30, rules:'Stay together with your team.\nLog in with your team code. Read the riddle and find the place.\nRead the card at the station. Then answer the question in the app.\nRight answer: write the number in the right box (A, B, C …) on your paper.\nWrong answer: you have to wait {sec} seconds. After two wrong answers you get a hint.\nAt the end put all your numbers in the right order and open the lock.\nDon’t run, don’t shout – and leave the cards where they are.', final:'You did it! The mountain rescue team found the climber. Well done!',
+ stations:[
+  {id:'s1',card:'Emergency numbers',place:'Go to the place where you can find lots of books. Look for the card “Emergency numbers”.',question:'Which number do you call for an ambulance in Austria? Type only the LAST digit.',answers:'4',hint:'Look at the card again: ambulance = 1 4 …',digit:'',text:'Ambulance: 144\nFire brigade: 122\nPolice: 133\nMountain rescue: 140\nFrom every phone in Europe: 112'},
+  {id:'s2',card:'Mountain danger',place:'Go to the place where you hang up your jacket and change your shoes. Look for the card “Mountain danger”.',question:'How many people from the mountain rescue team arrived?',answers:'6 | six',hint:'Read the last sentence of the text again.',digit:'',text:'It was too foggy for a helicopter, so six men and women from the mountain rescue climbed up the mountain. After one hour they arrived.'},
+  {id:'s3',card:'Sophia’s diary',place:'Go outside near the glass door. Look for the card “Sophia’s diary”.',question:'At what time did the helicopter arrive? Type only the hour (a number).',answers:'3 | three',hint:'Find the word “helicopter” in the diary.',digit:'',text:'Dear Diary, yesterday I slipped on a wet rock. I phoned the mountain rescue at 1 o’clock. The helicopter arrived at 3 o’clock.'}],
+ teams:[{name:'Eagles',code:'EAG-418',route:['s1','s2','s3'],letter:'',pos:''},{name:'Bears',code:'BEA-736',route:['s2','s3','s1'],letter:'',pos:''},{name:'Wolves',code:'WOL-259',route:['s3','s1','s2'],letter:'',pos:''}]};
+const $=id=>document.getElementById(id);
+let H, tab='general';
+function load(){ try{ const s=localStorage.getItem('hunt-builder'); if(s) return JSON.parse(s); }catch(e){} return JSON.parse(JSON.stringify(EXAMPLE)); }
+function save(){ try{ localStorage.setItem('hunt-builder', JSON.stringify(H)); }catch(e){} }
+H=load(); if(H.rules==null) H.rules=EXAMPLE.rules;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().replace(/[’`´]/g,"'").replace(/[.!?,;:]+$/,'').replace(/\s+/g,' ').trim();
+const hash=s=>{ let h=5381; for(const c of norm(s)) h=((h*33)^c.codePointAt(0))>>>0; return h; };
+const st=id=>H.stations.find(s=>s.id===id);
+const digitOf=s=>{ if(!s) return '?'; if(String(s.digit).trim()) return String(s.digit).trim(); const a=s.answers.split('|')[0].trim(); return /^\d$/.test(a)?a:'?'; };
+const lockOf=t=>t.route.map(id=>digitOf(st(id))).join('');
+
+/* ---------- Formular ---------- */
+function field(label,key,obj,opts={}){ const id='f-'+(opts.id||key)+'-'+(obj.id||'g'); const tag=opts.area?'textarea':'input';
+  return `<div class="f"><label for="${id}">${label}</label><${tag} id="${id}" data-key="${key}" ${opts.area?'':`value="${esc(obj[key])}"`} ${opts.ph?`placeholder="${esc(opts.ph)}"`:''}>${opts.area?esc(obj[key]):''}${opts.area?'</textarea>':''}${opts.help?`<small>${opts.help}</small>`:''}</div>`; }
+function render(){
+  const f=$('form'); let h='';
+  if(tab==='general'){
+    h+=`<h2>Allgemein</h2>`+field('Titel der Schnitzeljagd','title',H)+field('Geschichte am Start','intro',H,{area:true})
+      +`<div class="two">`+field('Passwort zum Zurücksetzen','password',H,{help:'Damit nur du eine Gruppe neu starten kannst.'})+field('Sperre nach falscher Antwort (Sekunden)','lockout',H)+`</div>`
+      +field('Text nach dem richtigen Schloss-Code','final',H,{area:true})
+      +field('Rules für die Kinder (Englisch, eine Regel pro Zeile)','rules',H,{area:true,help:'{sec} wird automatisch durch die Sperrzeit ersetzt. Die Kinder sehen die Regeln in der App über den Knopf „Rules“.'});
+  }
+  if(tab==='stations'){
+    h+=`<h2>Stationen</h2><p class="note">Die Antwort ist am besten eine Ziffer – die Kinder schreiben sie auf ihren Zettel, alle Ziffern zusammen ergeben den Schloss-Code. Mehrere richtige Antworten mit <code>|</code> trennen, z. B. <code>6 | six</code>. Ist die Antwort keine Ziffer, trag eine eigene Ziffer ein.</p>`;
+    H.stations.forEach((s,k)=>{ h+=`<div class="item" data-st="${s.id}"><div class="head"><b>Station ${k+1}: ${esc(s.card)||'(ohne Namen)'}</b><div class="row"><button class="btn" data-up="${k}" ${k?'':'disabled'}>↑</button><button class="btn del" data-delst="${s.id}">Löschen</button></div></div>`
+      +field('Name der Karte','card',s)+field('Wo ist die Karte? (Rätsel zum Ort)','place',s,{area:true})+field('Frage in der App','question',s,{area:true})
+      +`<div class="three">`+field('Richtige Antwort(en)','answers',s,{ph:'4 | four'})+field('Ziffer für den Code','digit',s,{ph:'leer = Antwort'})+`<div class="f"><label>Code-Ziffer</label><span class="lockcode">${esc(digitOf(s))}</span></div></div>`
+      +field('Tipp nach 2 falschen Antworten','hint',s,{area:true})+field('Text auf der ausgedruckten Karte (optional)','text',s,{area:true})+`</div>`; });
+    h+=`<div class="row"><button class="btn main" id="addSt">+ Station</button></div>`;
+  }
+  if(tab==='teams'){
+    h+=`<h2>Teams</h2><p class="note">Jedes Team bekommt einen eigenen Code zum Einloggen und eine eigene Reihenfolge. So stehen nicht alle Gruppen gleichzeitig an derselben Station. Der Schloss-Code ergibt sich aus den Ziffern in der Reihenfolge des Teams.</p>
+      <div class="row"><button class="btn" id="rotate">Reihenfolgen automatisch verteilen</button><label class="row" style="font-size:14px"><input type="checkbox" id="keepLast"> letzte Station bei allen gleich</label></div>`;
+    H.teams.forEach((t,k)=>{ h+=`<div class="item" data-tm="${k}"><div class="head"><b>Team ${k+1}</b><button class="btn del" data-deltm="${k}">Löschen</button></div>
+      <div class="two">`+field('Teamname','name',t,{id:'tn'+k})+field('Code zum Einloggen','code',t,{id:'tc'+k,ph:'z. B. JAG-418'})+`</div>
+      <div class="f"><label>Reihenfolge der Stationen</label><div class="route">`+t.route.map((id,r)=>`<select data-route="${k}" data-r="${r}" aria-label="Station ${r+1}">${H.stations.map(s=>`<option value="${s.id}" ${s.id===id?'selected':''}>${r+1}. ${esc(s.card)}</option>`).join('')}</select>`).join('')
+      +`<button class="btn" data-addr="${k}">+</button><button class="btn" data-delr="${k}" ${t.route.length>1?'':'disabled'}>−</button></div></div>
+      <div class="two">`+field('Buchstabe für das Klassen-Lösungswort (optional)','letter',t,{id:'tl'+k,ph:'z. B. P'})+field('Position des Buchstabens','pos',t,{id:'tp'+k,ph:'z. B. 1'})+`</div>
+      <div>Schloss-Code: <span class="lockcode">${esc(lockOf(t))}</span></div></div>`; });
+    h+=`<div class="row"><button class="btn main" id="addTm">+ Team</button></div>`;
+  }
+  if(tab==='cards'){
+    h+=`<h2>Karten für die Stationen</h2><p class="note">So sehen die Karten aus, die du an den Orten aufhängst. Am PC (Datei aus GitHub oder lokal geöffnet) kannst du die Seite drucken; hier im Artefakt geht Drucken nicht – dann den Text kopieren.</p><div class="row"><button class="btn" id="printCards">Karten drucken</button></div><div class="cards">`
+      +H.stations.map(s=>`<div class="cardp"><span class="badge">Station-Karte</span><h3>${esc(s.card)}</h3><div class="txt">${esc(s.text||'(kein Kartentext)')}</div></div>`).join('')+`</div>`;
+  }
+  if(tab==='export'){
+    const w=warnings();
+    h+=`<h2>Fertig machen</h2>`+(w.length?`<ul class="warn">${w.map(x=>`<li>${x}</li>`).join('')}</ul>`:`<p class="ok">Alles ausgefüllt – die App ist bereit.</p>`)
+      +`<p class="note">So kommt die App zu den Kindern: Datei als <code>index.html</code> speichern und auf GitHub in ein neues Repository laden (wie bei Kukulkan). Dann den Link als QR-Code an die Tafel.</p>
+      <div class="row"><button class="btn main" id="dl">index.html herunterladen</button><button class="btn" id="copyHtml">HTML kopieren</button></div>
+      <p class="note" id="dlMsg"></p>
+      <h2>Übersicht für dich</h2><div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:14px;min-width:420px">`
+      +`<tr>${['Team','Code','Reihenfolge','Schloss-Code','Buchstabe'].map(x=>`<th style="text-align:left;padding:6px;border-bottom:1px solid var(--line)">${x}</th>`).join('')}</tr>`
+      +H.teams.map(t=>`<tr><td style="padding:6px">${esc(t.name)}</td><td style="padding:6px"><code>${esc(t.code)}</code></td><td style="padding:6px">${t.route.map(id=>esc(st(id)?.card||'?')).join(' → ')}</td><td style="padding:6px"><span class="lockcode">${esc(lockOf(t))}</span></td><td style="padding:6px">${esc(t.letter)}${t.pos?'-'+esc(t.pos):''}</td></tr>`).join('')
+      +`</table></div><h2>Projekt sichern</h2><p class="note">Der Baukasten merkt sich deinen Stand in diesem Browser. Zur Sicherheit kannst du das Projekt als Text kopieren und später wieder einfügen.</p>
+      <div class="row"><button class="btn" id="copyJson">Projekt kopieren</button><button class="btn" id="example">Beispiel laden</button></div>
+      <div class="f"><label for="importJson">Projekt einfügen</label><textarea id="importJson" placeholder="Hier den kopierten Projekttext einfügen …"></textarea></div><div class="row"><button class="btn" id="doImport">Einfügen übernehmen</button></div>`;
+  }
+  f.innerHTML=h; wire();
+}
+function warnings(){ const w=[];
+  H.stations.forEach((s,k)=>{ if(!s.answers.trim()) w.push(`Station ${k+1}: Antwort fehlt.`); if(digitOf(s)==='?') w.push(`Station ${k+1} („${esc(s.card)}“): Antwort ist keine Ziffer – bitte eine Code-Ziffer eintragen.`); });
+  const codes=H.teams.map(t=>norm(t.code)); H.teams.forEach((t,k)=>{ if(!t.code.trim()) w.push(`Team ${k+1}: Code fehlt.`); else if(codes.indexOf(norm(t.code))!==k) w.push(`Team ${k+1}: Code „${esc(t.code)}“ gibt es doppelt.`);
+    if(new Set(t.route).size!==t.route.length) w.push(`Team ${k+1}: Eine Station kommt in der Reihenfolge doppelt vor.`); });
+  if(!H.password.trim()) w.push('Passwort zum Zurücksetzen fehlt.'); return w; }
+function wire(){
+  $('form').querySelectorAll('[data-key]').forEach(inp=>inp.addEventListener('input',e=>{ const k=e.target.dataset.key;
+    const stEl=e.target.closest('[data-st]'), tmEl=e.target.closest('[data-tm]');
+    const obj = stEl? st(stEl.dataset.st) : tmEl? H.teams[+tmEl.dataset.tm] : H; obj[k] = k==='lockout'? (parseInt(e.target.value,10)||0) : e.target.value;
+    save(); schedule(); if(k==='answers'||k==='digit'){ const lc=stEl?.querySelector('.lockcode'); if(lc) lc.textContent=digitOf(obj); } }));
+  const on=(sel,fn)=>$('form').querySelectorAll(sel).forEach(b=>b.addEventListener('click',fn));
+  on('#addSt',()=>{ const id='s'+Date.now().toString(36); H.stations.push({id,card:'',place:'',question:'',answers:'',hint:'',digit:'',text:''}); save(); render(); schedule(); });
+  on('[data-delst]',e=>{ const id=e.target.dataset.delst; if(H.stations.length<2) return; H.stations=H.stations.filter(s=>s.id!==id); H.teams.forEach(t=>{ t.route=t.route.filter(r=>r!==id); if(!t.route.length) t.route=[H.stations[0].id]; }); save(); render(); schedule(); });
+  on('[data-up]',e=>{ const k=+e.target.dataset.up; [H.stations[k-1],H.stations[k]]=[H.stations[k],H.stations[k-1]]; save(); render(); });
+  on('#addTm',()=>{ H.teams.push({name:'Team '+(H.teams.length+1),code:'',route:H.stations.map(s=>s.id),letter:'',pos:''}); save(); render(); schedule(); });
+  on('[data-deltm]',e=>{ if(H.teams.length<2) return; H.teams.splice(+e.target.dataset.deltm,1); save(); render(); schedule(); });
+  on('[data-addr]',e=>{ const t=H.teams[+e.target.dataset.addr]; const free=H.stations.find(s=>!t.route.includes(s.id))||H.stations[0]; t.route.push(free.id); save(); render(); schedule(); });
+  on('[data-delr]',e=>{ const t=H.teams[+e.target.dataset.delr]; t.route.pop(); save(); render(); schedule(); });
+  $('form').querySelectorAll('[data-route]').forEach(s=>s.addEventListener('change',e=>{ H.teams[+e.target.dataset.route].route[+e.target.dataset.r]=e.target.value; save(); render(); schedule(); }));
+  on('#rotate',()=>{ const keep=$('keepLast').checked; const ids=H.stations.map(s=>s.id); const last=keep?ids[ids.length-1]:null; const base=keep?ids.slice(0,-1):ids;
+    H.teams.forEach((t,k)=>{ const r=base.map((_,i)=>base[(i+k)%base.length]); t.route = keep? [...r,last] : r; }); save(); render(); schedule(); });
+  on('#printCards',()=>{ try{ window.print(); }catch(e){} });
+  on('#dl',async()=>{ const html=buildApp(); const msg=$('dlMsg');
+    let dlc=null; try{ dlc = window.claude && window.claude.use ? await window.claude.use('downloads') : null; }catch(e){ dlc=null; }
+    if(dlc){ try{ await dlc.save({filename:'index.html', data:html}); msg.textContent='Gespeichert. Die Datei heißt index.html.'; }
+      catch(e){ msg.textContent = e&&e.code==='declined' ? 'Abgebrochen.' : 'Speichern ging nicht – bitte „HTML kopieren“.'; } return; }
+    try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([html],{type:'text/html'})); a.download='index.html'; document.body.appendChild(a); a.click(); a.remove();
+      $('dlMsg').textContent='Wenn kein Download startet (z. B. hier im Artefakt): „HTML kopieren“ und in eine neue Datei index.html einfügen.'; }catch(e){ $('dlMsg').textContent='Download hier nicht möglich – bitte „HTML kopieren“.'; } });
+  on('#copyHtml',e=>copy(buildApp(),e.target)); on('#copyJson',e=>copy(JSON.stringify(H),e.target));
+  on('#example',()=>{ H=JSON.parse(JSON.stringify(EXAMPLE)); save(); render(); schedule(); });
+  on('#doImport',()=>{ try{ const x=JSON.parse($('importJson').value); if(!x.stations||!x.teams) throw 0; H=x; save(); render(); schedule(); }catch(e){ $('importJson').value=''; $('importJson').placeholder='Das war kein gültiger Projekttext.'; } });
+}
+async function copy(t,btn){ const old=btn.textContent; try{ await navigator.clipboard.writeText(t); btn.textContent='Kopiert ✓'; }catch(e){ btn.textContent='Kopieren nicht möglich'; } setTimeout(()=>btn.textContent=old,1800); }
+document.querySelectorAll('.tab[data-t]').forEach(t=>t.onclick=()=>{ tab=t.dataset.t; document.querySelectorAll('.tab[data-t]').forEach(x=>x.setAttribute('aria-selected',x===t?'true':'false')); render(); });
+
+/* ---------- Schüler-App erzeugen ---------- */
+function buildApp(pv){
+  const D={title:H.title,intro:H.intro,pw:hash(H.password),lockout:Math.max(0,+H.lockout||0),final:H.final,
+    rules:String(H.rules||'').split('\n').map(r=>r.trim()).filter(Boolean).map(r=>r.replace(/\{sec\}/g,String(Math.max(0,+H.lockout||0)))),
+    teams:H.teams.map(t=>({name:t.name,codeH:hash(t.code),letter:t.letter,pos:t.pos,lockH:hash(lockOf(t)),n:t.route.length,
+      stops:t.route.map((id,i)=>{ const s=st(id)||{}; const dg=String(s.digit||'').trim(); return {card:s.card,place:s.place,q:s.question,ok:String(s.answers||'').split('|').map(a=>hash(a)).filter((v,j,a)=>a.indexOf(v)===j),hint:s.hint,digit:dg,slot:String.fromCharCode(65+i)}; })}))};
+  const css=`:root{--bg:#f2f7f4;--ink:#16241d;--card:#fff;--acc:#1f7a52;--bad:#c03a3a;--muted:#5b6b63;--line:#d6e0da}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:30px;margin:0;color:var(--acc)}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+input{font:20px system-ui;padding:12px;border-radius:12px;border:2px solid var(--line);width:100%}button{font:700 18px system-ui;padding:12px 18px;border-radius:12px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:600;font-size:14px;padding:8px 12px}
+.slots{display:flex;gap:8px;flex-wrap:wrap}.slot{width:46px;height:56px;border:2px solid var(--line);border-radius:10px;display:grid;place-items:center;font-weight:800;color:var(--muted)}
+.slot.done{border-color:var(--acc);color:var(--acc)}.msg{font-weight:700}.bad{color:var(--bad)}.good{color:var(--acc)}.place{background:#e6f2ec;border-radius:12px;padding:12px}
+.small{font-size:14px;color:var(--muted)}.rulesbar{display:flex;justify-content:flex-end}.rules ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}.big{font-size:42px;font-weight:800;text-align:center;color:var(--acc);letter-spacing:6px}`;
+  const js=`const D=${JSON.stringify(D)};
+const norm=s=>String(s).toLowerCase().replace(/[’\`´]/g,"'").replace(/[.!?,;:]+$/,'').replace(/\\s+/g,' ').trim();
+const hash=s=>{let h=5381;for(const c of norm(s))h=((h*33)^c.codePointAt(0))>>>0;return h;};
+const PV=${pv?'true':'false'};const K='hunt-'+hash(D.title);let S;try{S=PV?{}:(JSON.parse(localStorage.getItem(K))||{});}catch(e){S={};}
+const save=()=>{if(PV)return;try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}};const app=document.getElementById('app');
+const team=()=>D.teams[S.t];
+function h(html){app.innerHTML=(D.rules.length?'<div class="rulesbar"><button class="ghost" id="rb">Rules</button></div><div class="card rules" id="rc" hidden><b>Rules</b><ol>'+D.rules.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ol><button id="rx">OK</button></div>':'')+html;
+  const rb=document.getElementById('rb'); if(rb){ rb.onclick=()=>{ document.getElementById('rc').hidden=false; }; document.getElementById('rx').onclick=()=>{ document.getElementById('rc').hidden=true; }; } }
+function render(){ if(S.t==null) return start(); const t=team(); if(S.done) return finished(); if(S.i>=t.n) return lock(); stop(); }
+function start(){ h('<h1>'+esc(D.title)+'</h1><div class="card"><p>'+esc(D.intro)+'</p><label for="c">Your team code:</label><input id="c" autocomplete="off" autocapitalize="characters"><button id="go">Start</button><div class="msg bad" id="m"></div></div>');
+  document.getElementById('go').onclick=()=>{ const v=document.getElementById('c').value; const k=D.teams.findIndex(t=>t.codeH===hash(v)); if(k<0){document.getElementById('m').textContent='This code is wrong. Ask your teacher.';return;} S={t:k,i:0,wrong:0};save();render(); }; }
+function slots(){ const t=team(); return '<div class="slots">'+t.stops.map((s,i)=>'<div class="slot'+(i<S.i?' done':'')+'">'+s.slot+'</div>').join('')+'</div>'; }
+function stop(){ const t=team(), s=t.stops[S.i];
+  h('<h1>'+esc(t.name)+'</h1>'+slots()+'<div class="card"><div class="small">Station '+(S.i+1)+' of '+t.n+'</div><div class="place">'+esc(s.place)+'</div><p><b>'+esc(s.q)+'</b></p><input id="a" autocomplete="off"><button id="ok">Check</button><div class="msg" id="m"></div>'+(S.wrong>=2&&s.hint?'<p class="small">Hint: '+esc(s.hint)+'</p>':'')+'</div><button class="ghost" id="reset">Reset (teacher)</button>');
+  document.getElementById('reset').onclick=reset; const m=document.getElementById('m'); const btn=document.getElementById('ok');
+  const wait=()=>{ const left=Math.ceil(((S.until||0)-Date.now())/1000); if(left>0){btn.disabled=true;m.className='msg bad';m.textContent='Wrong. Wait '+left+' seconds and read again.';setTimeout(wait,500);} else {btn.disabled=false; if(m.textContent.startsWith('Wrong. Wait')) m.textContent='';} }; wait();
+  btn.onclick=()=>{ const v=document.getElementById('a').value; if(!v.trim())return;
+    if(s.ok.includes(hash(v))){ const dg=s.digit||v.trim(); h('<h1>'+esc(t.name)+'</h1>'+slots()+'<div class="card"><p class="msg good">Correct!</p><p>Write this number in box <b>'+s.slot+'</b> on your paper:</p><div class="big">'+esc(dg)+'</div><button id="n">Next</button></div>');
+      document.getElementById('n').onclick=()=>{S.i++;S.wrong=0;save();render();}; }
+    else { S.wrong=(S.wrong||0)+1; S.until=Date.now()+D.lockout*1000; save(); stop(); } }; }
+function lock(){ const t=team(); h('<h1>'+esc(t.name)+'</h1>'+slots()+'<div class="card"><p><b>Great, you found all stations!</b> Now write all your numbers in the right order (A, B, C …) and open the lock.</p><input id="l" inputmode="numeric" autocomplete="off"><button id="ok">Open the lock</button><div class="msg bad" id="m"></div></div><button class="ghost" id="reset">Reset (teacher)</button>');
+  document.getElementById('reset').onclick=reset;
+  document.getElementById('ok').onclick=()=>{ const v=document.getElementById('l').value.replace(/\\s/g,''); if(hash(v)===t.lockH){S.done=Date.now();save();render();} else document.getElementById('m').textContent='The lock doesn’t open. Check the order of your numbers.'; }; }
+function finished(){ const t=team(); h('<h1>'+esc(t.name)+'</h1><div class="card"><p class="msg good">'+esc(D.final)+'</p>'+(t.letter?'<p>Your secret letter: <b class="big" style="font-size:30px">'+esc(t.letter)+'</b>'+(t.pos?' – it is letter number <b>'+esc(t.pos)+'</b> of the class word.':'')+'</p>':'')+'<p class="small">Finished at '+new Date(S.done).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+'</p></div><button class="ghost" id="reset">Reset (teacher)</button>'); document.getElementById('reset').onclick=reset; }
+function reset(){ const box=document.createElement('div'); box.className='card'; box.innerHTML='<label for="pw">Teacher password:</label><input id="pw" type="password"><button id="rs">Reset this device</button>'; app.appendChild(box);
+  document.getElementById('rs').onclick=()=>{ if(hash(document.getElementById('pw').value)===D.pw){S={};save();render();} else box.querySelector('label').textContent='Wrong password.'; }; }
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+render();`;
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(H.title)+'</title><style>'+css+'</style></head><body><main id="app"></main><script>'+js.replace(/<\/script/gi,'<\\/script')+'<\/script></body></html>';
+}
+let tmr; function schedule(){ clearTimeout(tmr); tmr=setTimeout(()=>{ $('pv').srcdoc=buildApp(true); },500); }
+$('refresh').onclick=()=>{ $('pv').srcdoc=''; setTimeout(()=>$('pv').srcdoc=buildApp(true),50); };
+$('helpBtn').onclick=()=>{ $('help').hidden=false; $('help').scrollIntoView({behavior:'smooth'}); };
+$('helpClose').onclick=()=>$('help').hidden=true;
+render(); $('pv').srcdoc=buildApp(true);
+</script>
+</body></html>

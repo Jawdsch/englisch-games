@@ -1,0 +1,140 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Lost in the Fog</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: oben das Bergbild (Himmel/Nebel je nach Szene), darunter die Geschichte als Karte mit Entscheidungen */
+:root{
+  --ink:#1c2a33; --muted:#5f6f78; --card:#ffffff; --bg:#dfe7ea; --rock:#53626b; --rock2:#7d8c94; --snow:#f4f7f8; --accent:#c8553d; --good:#2f7d5b; --line:#d5dee2;
+  --sky1:#7cc4f2; --sky2:#d9f0fb; --fog:0;
+  --display:'Bree Serif',Georgia,serif; --body:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body)}
+.page{max-width:860px;margin:0 auto;padding-block:16px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.scene{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:16/7;max-width:100%;background:linear-gradient(180deg,var(--sky1),var(--sky2));transition:background 1s}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.fogl{position:absolute;inset:0;background:linear-gradient(180deg,rgba(235,240,242,.2),rgba(235,240,242,.95));opacity:var(--fog);transition:opacity 1.2s}
+.title{position:absolute;left:18px;bottom:14px;font-family:var(--display);font-size:clamp(26px,5vw,44px);color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.badge{position:absolute;right:14px;top:12px;background:rgba(255,255,255,.85);border-radius:999px;padding:6px 12px;font-weight:700;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border-radius:20px;margin-top:-18px;position:relative;padding:24px 22px;box-shadow:0 10px 30px rgba(28,42,51,.12);display:flex;flex-direction:column;gap:16px}
+.card p{margin:0;font-size:19px;line-height:1.65;max-width:62ch}
+.w{font:inherit;color:inherit;background:none;border:0;border-bottom:2px dotted var(--accent);padding:0;cursor:pointer}
+.w:focus-visible{outline:2px solid var(--accent)}
+.tip{font-size:15px;color:var(--accent);min-height:1.2em}
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice{font:700 17px var(--body);text-align:left;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:#f7fafb;color:var(--ink);cursor:pointer;line-height:1.4}
+.choice:hover,.choice:focus-visible{border-color:var(--ink);outline:none}
+.quiz{border:2px dashed var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.quiz h3{margin:0;font:700 14px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.quiz .q{font-weight:700;font-size:17px}
+.qopt{font:16px var(--body);text-align:left;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.qopt.right{border-color:var(--good);background:#e5f4ec}
+.qopt.wrong{border-color:var(--accent);background:#fbe9e5}
+.qopt:disabled{cursor:default}
+.end h2{font-family:var(--display);font-size:34px;margin:0}
+.stars{font-size:34px;letter-spacing:6px;color:#e3a21a}
+.learn{margin:0;padding-left:20px;line-height:1.7;font-size:17px}
+.path{font-size:14px;color:var(--muted)}
+.btn{font:700 17px var(--body);padding:12px 18px;border-radius:12px;border:0;background:var(--ink);color:#fff;cursor:pointer;align-self:flex-start}
+.de{font-size:14px;color:var(--muted)}
+.rulesbtn{position:absolute;left:14px;top:12px;font:700 15px var(--body);background:rgba(255,255,255,.85);color:var(--ink);border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+#rules{position:fixed;inset:0;z-index:20;background:rgba(28,42,51,.55);display:grid;place-items:center;padding:16px;overflow:auto}
+#rules .card{margin:0;max-width:600px;width:100%;box-sizing:border-box}
+#rules h2{font-family:var(--display);font-size:30px;margin:0}
+#rules ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:18px;line-height:1.5}
+@media (prefers-reduced-motion:reduce){.scene,.fogl{transition:none}}
+</style>
+
+<div class="page">
+  <div class="scene" id="scene">
+    <svg viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle id="sun" cx="1260" cy="150" r="70" fill="#ffd45c"/>
+      <path d="M0 520 L260 300 L420 420 L700 140 L860 300 L1040 210 L1300 430 L1600 300 L1600 700 L0 700 Z" fill="var(--rock2)"/>
+      <path d="M640 200 L700 140 L760 200 L730 190 L700 215 L675 195 Z" fill="var(--snow)"/>
+      <path d="M0 620 L300 430 L520 560 L760 380 L1000 560 L1200 470 L1600 640 L1600 700 L0 700 Z" fill="var(--rock)"/>
+      <path d="M820 700 C 760 600, 900 560, 860 470 C 830 420, 760 400, 740 380" stroke="#c9b48a" stroke-width="10" fill="none" stroke-dasharray="18 14"/>
+    </svg>
+    <div class="fogl" id="fog"></div>
+    <div class="title">Lost in the Fog</div>
+    <div class="badge" id="badge">⭐ 0</div>
+    <button class="rulesbtn" id="rulesBtn">Rules</button>
+  </div>
+  <section class="card" id="card" aria-live="polite"></section>
+</div>
+<div id="rules" hidden><section class="card">
+  <h2>Rules</h2>
+  <ol>
+    <li>Read the story. <b>You</b> decide what the family does.</li>
+    <li>Tap the <span style="border-bottom:2px dotted var(--accent)">underlined words</span> to see the German meaning.</li>
+    <li>Sometimes there is a quick question about the story. Right answer = ⭐.</li>
+    <li>There are three different endings. Good decisions = more stars at the end.</li>
+    <li>Play again and try another way!</li>
+  </ol>
+  <button class="btn" id="rulesClose">OK</button>
+</section></div>
+
+<script>
+const DE={steep:'steil',path:'Weg, Pfad',fog:'Nebel',slipped:'rutschte aus',rescue:'Rettung',storm:'Sturm','weather report':'Wetterbericht',covered:'deckte zu',carried:'trugen',thick:'dicht',lost:'verirrt',backpacks:'Rucksäcke',worried:'besorgt','on foot':'zu Fuß',picnic:'Picknick',calm:'ruhig'};
+const SKY={sunny:['#7cc4f2','#d9f0fb',0,1],cloudy:['#7f93a3','#c9d3d9',.15,.25],fog:['#a7b4bb','#e1e7ea',.85,0],night:['#1d2b45','#4d5e78',.35,0],home:['#f2b36b','#fde3c2',0,1]};
+const S={
+ start:{sky:'sunny',text:['Last Saturday evening you – Mia, 12 – and your brother Jonas, 10, packed your *backpacks*. On Sunday you wanted to climb the Traunstein with Dad.','What did you pack?'],
+   choices:[['Sandwiches, water, warm jackets and Dad’s phone.','morning',{jackets:true}],['Only sandwiches and water. It’s summer – we don’t need jackets!','morning',{jackets:false}]]},
+ morning:{sky:'sunny',text:['On Sunday morning the sky was blue. Mum looked at the *weather report* on her phone and was a bit *worried*.','“The weather is OK this morning, but there is a *storm* in the afternoon,” she said. “Please start early and come back before lunch!”'],
+   quiz:['Why was Mum worried?',['Because there was a storm in the afternoon.','Because the children were tired.','Because Dad’s phone didn’t work.'],0],
+   choices:[['Start at eight o’clock.','climb',{early:true}],['Sleep a bit longer and start at ten.','climb',{early:false}]]},
+ climb:{sky:'cloudy',text:['You walked up the *steep* *path*. After two hours Jonas was tired. “How far is it?” he asked. At eleven o’clock you stopped for a *picnic* next to a big rock.','{late}Suddenly the sky was dark and the wind was very strong.'],
+   choices:[['Go back down now.','back'],['Climb to the top first. It’s only one more hour!','fog']]},
+ back:{sky:'home',text:['You packed your things and walked down. It started to rain, but at one o’clock you reached the car.','In the car Dad laughed: “Mum was right!” At home you watched the *storm* from the window and drank hot chocolate.'],end:'safe'},
+ fog:{sky:'fog',text:['You climbed on, but then the *fog* arrived. You couldn’t see the *path* any more.','Dad wanted to look for the path. Then he *slipped* on a wet rock and hurt his leg. He couldn’t walk.'],
+   quiz:['What happened to Dad?',['He lost his phone.','He slipped on a wet rock and hurt his leg.','He was tired and wanted to sleep.'],1],
+   choices:[['Phone the mountain *rescue*: 140.','call'],['Walk down alone and look for help.','alone'],['Wait. Maybe the fog goes away.','wait']]},
+ call:{sky:'fog',text:['You took Dad’s phone and called 140. A friendly man answered: “Mountain rescue. What happened? Where are you?”','What do you say?'],
+   choices:[['“My dad slipped and hurt his leg. We are next to a big rock on the path to the top of the Traunstein.”','rescue'],['“Help! Help! Please come quickly!”','unclear']]},
+ unclear:{sky:'fog',text:['“Please stay *calm*,” the man said. “I want to help you, but I need to know what happened and where you are.”'],
+   choices:[['“My dad slipped and hurt his leg. We are next to a big rock on the path to the top of the Traunstein.”','rescue']]},
+ rescue:{sky:'fog',text:['“Stay there and keep warm,” the man said. “It’s too foggy for a helicopter, so we are coming *on foot*.”','{warm}Jonas shouted for help every five minutes.','After one hour six men and women from the mountain rescue arrived. They checked Dad’s leg and *carried* him down the mountain.'],
+   quiz:['Why didn’t the rescue team come by helicopter?',['Because it was too foggy.','Because the helicopter was broken.','Because Dad didn’t want a helicopter.'],0],end:'hero'},
+ alone:{sky:'fog',text:['You walked down alone. The fog was very *thick*, and soon you were *lost* too. Now Dad and Jonas were alone on the mountain – and you were alone in the fog.','Then you remembered: Dad’s phone was in your backpack! You called 140 and the mountain rescue started to look for you.','After four hours they found you – and then Dad and Jonas. Everybody was safe, but very cold and tired.'],end:'lucky'},
+ wait:{sky:'night',text:['You waited and waited, but the fog didn’t go away. It was dark and very cold.','At seven o’clock Jonas said: “We need help!” You called 140. The mountain rescue team came in the night with big lights and carried Dad down the mountain.'],end:'lucky'}};
+const LABEL={start:'Packing',morning:'Sunday morning',climb:'Picnic',back:'Back down',fog:'Fog',call:'Phone call',unclear:'Phone call again',rescue:'Rescue',alone:'Alone in the fog',wait:'Waiting'};
+const END={hero:{t:'Hero ending',s:3},safe:{t:'Safe ending',s:3},lucky:{t:'Lucky ending',s:1}};
+const $=id=>document.getElementById(id);
+let st={}, stars=0, quizOK=0, quizN=0, path=[];
+
+function rich(p){ // *Wort* → antippbares Wort mit deutscher Bedeutung
+  const frag=document.createElement('p'); p.split(/(\*[^*]+\*)/).forEach(part=>{ if(part.startsWith('*')){ const w=part.slice(1,-1); const b=document.createElement('button'); b.className='w'; b.textContent=w;
+      b.onclick=()=>{ $('tip').textContent=w+' = '+(DE[w]||'?'); }; frag.appendChild(b); } else frag.append(part); }); return frag; }
+function fill(t){ return t.replace('{late}', st.early===false?'Because you started late, you were still far from the top. ':'')
+  .replace('{warm}', st.jackets?'You *covered* Dad with your warm jackets. ':'You didn’t have any jackets, so you were all very cold. '); }
+function sky(k){ const [a,b,f,sun]=SKY[k]; const r=document.documentElement.style; r.setProperty('--sky1',a); r.setProperty('--sky2',b); $('fog').style.opacity=f; $('sun').style.opacity=sun; }
+function show(id){
+  path.push(id); const s=S[id]; sky(s.sky); const c=$('card'); c.innerHTML='';
+  s.text.forEach(t=>c.appendChild(rich(fill(t))));
+  const tip=document.createElement('div'); tip.className='tip'; tip.id='tip'; tip.textContent=''; c.appendChild(tip);
+  if(path.length===1){ const d=document.createElement('p'); d.className='de'; d.textContent='Tip: Tap the underlined words to see the German meaning.'; c.appendChild(d); }
+  const go=()=>{ if(s.end) return ending(s.end); const box=document.createElement('div'); box.className='choices';
+    s.choices.forEach(([t,to,set])=>{ const b=document.createElement('button'); b.className='choice'; b.textContent=t.replace(/\*/g,''); b.onclick=()=>{ Object.assign(st,set||{}); show(to); scrollTo({top:0,behavior:'smooth'}); }; box.appendChild(b); });
+    c.appendChild(box); };
+  if(s.quiz){ quizN++; const [q,opts0,right0]=s.quiz; const order=opts0.map((_,i)=>i); for(let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+    const opts=order.map(i=>opts0[i]), right=order.indexOf(right0); const box=document.createElement('div'); box.className='quiz'; box.innerHTML='<h3>Quick question</h3>';
+    const qq=document.createElement('div'); qq.className='q'; qq.textContent=q; box.appendChild(qq);
+    opts.forEach((o,i)=>{ const b=document.createElement('button'); b.className='qopt'; b.textContent=o; b.onclick=()=>{ box.querySelectorAll('.qopt').forEach(x=>x.disabled=true);
+        if(i===right){ b.classList.add('right'); quizOK++; stars++; $('badge').textContent='⭐ '+stars; } else { b.classList.add('wrong'); box.querySelectorAll('.qopt')[right].classList.add('right'); }
+        go(); }; box.appendChild(b); });
+    c.appendChild(box); } else go();
+}
+function ending(k){
+  const e=END[k]; let s=e.s; if(k==='hero'&&!st.jackets) s=2; if(k==='safe'&&st.early===false) s=2; stars+=s; $('badge').textContent='⭐ '+stars;
+  const c=$('card'); const box=document.createElement('div'); box.className='end'; box.style.display='flex'; box.style.flexDirection='column'; box.style.gap='12px';
+  box.innerHTML=`<h2></h2><div class="stars">${'★'.repeat(s)}${'☆'.repeat(3-s)}</div><div><b>Questions:</b> ${quizOK} / ${quizN} right</div>
+    <ul class="learn"><li>Stay together.</li><li>Call the mountain rescue: <b>140</b> (or <b>112</b> from any phone).</li><li>Say <b>what happened</b> and <b>where you are</b>.</li><li>Keep warm and wait for help.</li></ul>
+    <div class="path"></div><button class="btn" id="again">Play again – try another way</button>`;
+  box.querySelector('h2').textContent=e.t; box.querySelector('.path').textContent='Your way: '+path.map(p=>LABEL[p]).join(' → ');
+  c.appendChild(box); $('again').onclick=()=>{ st={}; stars=0; quizOK=0; quizN=0; path=[]; $('badge').textContent='⭐ 0'; show('start'); };
+}
+$('rulesBtn').onclick=()=>{ $('rules').hidden=false; $('rulesClose').focus(); };
+$('rulesClose').onclick=()=>$('rules').hidden=true;
+addEventListener('keydown',e=>{ if(e.key==='Escape') $('rules').hidden=true; });
+show('start');
+</script>
+</body></html>
