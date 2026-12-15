@@ -34,6 +34,12 @@ h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,4vw,46px);mar
 #teams{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .team{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:14px;background:rgba(0,0,0,.25);border-bottom:5px solid var(--c);font-weight:800}
 .team.now{outline:3px solid var(--gold)}
+button.team{font:inherit;font-weight:800;color:var(--cream);border:0;border-bottom:5px solid var(--c);cursor:pointer}
+button.team:hover,button.team:focus-visible{outline:3px dashed var(--gold);outline-offset:2px}
+button.team.now:hover{outline:3px solid var(--gold)}
+.hint{text-align:center;font-size:14px;color:var(--muted);margin-top:6px}
+.btn.cancel{font-size:15px;padding:8px 14px;opacity:.85}
+.btn.cancel.sure{background:var(--hot);border-color:var(--hot);color:#2b0e05;opacity:1}
 .team .pts{font-family:var(--display);font-size:30px;min-width:48px;text-align:right}
 .layer{position:fixed;inset:0;z-index:20;background:rgba(20,8,34,.85);display:grid;place-items:start center;padding:24px 16px;overflow:auto}
 .panel{width:min(820px,100%);box-sizing:border-box;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px}
@@ -59,6 +65,7 @@ textarea{min-height:90px;width:100%;box-sizing:border-box}
   </header>
   <main class="stage" id="stage" aria-live="polite"></main>
   <div id="teams"></div>
+  <div class="hint">Click a team: this team plays and gets the points.</div>
 </div>
 
 <div class="layer" id="rules" hidden><div class="panel">
@@ -72,7 +79,7 @@ textarea{min-height:90px;width:100%;box-sizing:border-box}
     <li>Each turn lasts 60 seconds. Then the next team comes, with a new player in the hot seat.</li>
     <li>The team with the most points wins.</li>
   </ol>
-  <p class="label">Teacher: Space = got it · S = skip · F = foul</p>
+  <p class="label">Teacher: Space = got it · S = skip · F = foul · Click a team = this team plays · ✕ Cancel turn = no points, same team again</p>
   <button class="btn gold" id="rulesClose" style="align-self:flex-start">OK</button>
 </div></div>
 
@@ -104,24 +111,37 @@ function words(s){ const w=s.decks.flatMap(i=>DECKS[i]?DECKS[i].w:[]);
 function newGame(s){ G={s, teams:s.teams.map(n=>({name:n,score:0})), t:0}; bag=[]; idle(); }
 function next(){ if(!bag.length){ bag=shuffle(words(G.s).slice()); if(cur&&bag.length>1&&bag[0][0]===cur[0]) bag.push(bag.shift()); } cur=bag.shift(); }
 function teamsBar(){ const b=$('teams'); b.innerHTML='';
-  G.teams.forEach((t,k)=>{ const d=document.createElement('div'); d.className='team'+(k===G.t?' now':''); d.style.setProperty('--c',COLORS[k%6]);
-    d.innerHTML='<span></span><span class="pts"></span>'; d.firstChild.textContent=t.name; d.lastChild.textContent=t.score; b.appendChild(d); }); }
+  G.teams.forEach((t,k)=>{ const d=document.createElement('button'); d.type='button'; d.className='team'+(k===G.t?' now':''); d.style.setProperty('--c',COLORS[k%6]);
+    d.innerHTML='<span></span><span class="pts"></span>'; d.firstChild.textContent=t.name; d.lastChild.textContent=t.score;
+    d.setAttribute('aria-pressed',k===G.t?'true':'false'); d.title=t.name+' plays'; d.onclick=()=>pickTeam(k); b.appendChild(d); }); }
+/* Team anklicken: dieses Team ist dran. Läuft schon eine Runde, wandern die Punkte dieser Runde zum neuen Team. */
+function pickTeam(k){ if(k===G.t) return;
+  if(turn){ const net=turn.got.length-turn.fouls; G.teams[G.t].score-=net; G.teams[k].score+=net; G.t=k; teamsBar(); show(); return; }
+  G.t=k; const w=document.querySelector('#stage .who span'); if(w) w.textContent=G.teams[k].name; teamsBar(); }
+/* Runde abbrechen: Punkte der Runde zurück, Wörter zurück in den Stapel, gleiches Team noch einmal. */
+function cancelTurn(){ if(!turn) return; clearInterval(tick); G.teams[G.t].score-=turn.got.length-turn.fouls;
+  bag=shuffle(bag.concat(turn.seen)); turn=null;
+  idle('<div class="de" style="color:var(--hot)">Turn cancelled – no points.</div>'); }
+function draw(){ next(); if(turn) turn.seen.push(cur); }
 function idle(msg){ clearInterval(tick); turn=null; const t=G.teams[G.t]; const st=$('stage');
   st.innerHTML=`<div class="who">Next: <span></span></div><div class="word" style="font-size:clamp(30px,5vw,60px)">Hot seat, please!</div><div class="de">One player sits with the back to the board.</div><div class="row"><button class="btn big gold" id="go">Start (${G.s.time} s)</button></div>${msg||''}`;
   st.querySelector('.who span').textContent=t.name; $('go').onclick=startTurn; teamsBar(); }
 function startTurn(){ if(!words(G.s).length){ alertMsg('No words – choose a word list in Settings.'); return; }
-  turn={got:[],skipped:[],fouls:0,skips:0}; left=G.s.time; next(); show();
+  turn={got:[],skipped:[],fouls:0,skips:0,seen:[]}; left=G.s.time; draw(); show();
   tick=setInterval(()=>{ left--; const el=$('timer'); if(el){ el.textContent=left; el.classList.toggle('low',left<=10); } if(left<=0) endTurn(); },1000); }
 function alertMsg(t){ const st=$('stage'); const p=document.createElement('div'); p.className='de'; p.style.color='var(--hot)'; p.textContent=t; st.appendChild(p); }
 function show(){ const st=$('stage'); const t=G.teams[G.t];
   st.innerHTML=`<div class="who"></div><div class="timer" id="timer">${left}</div><div class="word" id="word"></div>${G.s.de?'<div class="de" id="deW"></div>':''}
-    <div class="row"><button class="btn big ok" id="ok">✓ Got it</button><button class="btn big" id="skip">Skip (<span id="sk"></span>)</button><button class="btn big hot" id="foul">✗ Foul</button></div>`;
+    <div class="row"><button class="btn big ok" id="ok">✓ Got it</button><button class="btn big" id="skip">Skip (<span id="sk"></span>)</button><button class="btn big hot" id="foul">✗ Foul</button></div>
+    <div class="row"><button class="btn cancel" id="cancelTurn">✕ Cancel turn</button></div>`;
   st.querySelector('.who').textContent=t.name+' · '+(turn.got.length)+' right'; $('word').textContent=cur[0]; if(G.s.de) $('deW').textContent=cur[1];
   $('sk').textContent=G.s.skips-turn.skips; $('skip').disabled=turn.skips>=G.s.skips;
-  $('ok').onclick=gotIt; $('skip').onclick=skip; $('foul').onclick=foul; }
-function gotIt(){ if(!turn) return; turn.got.push(cur[0]); G.teams[G.t].score++; teamsBar(); next(); show(); }
-function skip(){ if(!turn||turn.skips>=G.s.skips) return; turn.skips++; turn.skipped.push(cur[0]); next(); show(); }
-function foul(){ if(!turn) return; turn.fouls++; turn.skipped.push(cur[0]); G.teams[G.t].score--; teamsBar(); next(); show(); }
+  $('ok').onclick=gotIt; $('skip').onclick=skip; $('foul').onclick=foul;
+  const c=$('cancelTurn'); let sure=null; c.onclick=()=>{ if(sure){ clearTimeout(sure); cancelTurn(); return; }
+    c.classList.add('sure'); c.textContent='Really cancel? Click again'; sure=setTimeout(()=>{ sure=null; if(c.isConnected){ c.classList.remove('sure'); c.textContent='✕ Cancel turn'; } },3000); }; }
+function gotIt(){ if(!turn) return; turn.got.push(cur[0]); G.teams[G.t].score++; teamsBar(); draw(); show(); }
+function skip(){ if(!turn||turn.skips>=G.s.skips) return; turn.skips++; turn.skipped.push(cur[0]); draw(); show(); }
+function foul(){ if(!turn) return; turn.fouls++; turn.skipped.push(cur[0]); G.teams[G.t].score--; teamsBar(); draw(); show(); }
 function endTurn(){ clearInterval(tick); const t=G.teams[G.t]; const tn=turn; turn=null;
   const sum=`<div class="got">${t.name}: <b>${tn.got.length} right</b>${tn.fouls?' · '+tn.fouls+' foul'+(tn.fouls>1?'s':''):''}<br>${tn.got.map(w=>'<b>'+esc(w)+'</b>').join(' · ')}${tn.skipped.length?'<br>'+tn.skipped.map(w=>'<s>'+esc(w)+'</s>').join(' · '):''}</div>`;
   G.t=(G.t+1)%G.teams.length; idle('<div class="timer low" style="font-size:clamp(28px,4vw,48px)">Time is up!</div>'+sum); }
